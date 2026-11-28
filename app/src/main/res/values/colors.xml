@@ -12,6 +12,9 @@
     <color name="overlay_bg">#99000000</color>
     <color name="card_bg">#FFFFFF</color>
 
+    <!-- Status colours for the keyboard row (overridden in values-night) -->
+    <color name="status_warn">#B45309</color>
+
     <!-- Keyboard / IME (overridden in values-night) -->
     <color name="ime_bg">#F0F0F0</color>
     <color name="ime_card_bg">#FFFFFF</color>

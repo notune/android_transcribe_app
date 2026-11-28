@@ -6,21 +6,27 @@ import android.view.View;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.view.MotionEvent;
 import android.view.inputmethod.EditorInfo;
 import android.content.res.ColorStateList;
 import android.view.ContextThemeWrapper;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.Color;
 import java.io.File;
+import java.util.Locale;
 
 import com.google.android.material.color.DynamicColors;
 import com.google.android.material.color.MaterialColors;
@@ -39,17 +45,29 @@ public class RustInputMethodService extends InputMethodService {
     }
 
     private TextView statusView;
-    private TextView hintView;
+    private View statusGroup;
+    private View statusDot;
+    private View statusChevron;
+    private View actionButton;
+    private View settingsButton;
     private View recordContainer;
-    private android.widget.ImageView micIcon;
-    private ProgressBar progressBar;
+    private ImageView micIcon;
+    private ProgressBar recordProgress;
+    private WaveformView waveform;
     private View backspaceButton;
     private View spaceButton;
     private View enterButton;
     private View switchKeyboardButton;
     private View inputView;
-    private MicLevelView micLevelView;
-    private View recordCircle;
+    private LinearLayout mainPanel;
+    private LinearLayout stylePanel;
+    private ImeSwitch styleSwitch;
+    private LinearLayout[] styleTiles;
+    private TextView[] styleNames;
+    private TextView[] styleHints;
+    private ImageView[] styleChecks;
+    private String[] styleIds;
+    private boolean stylePanelOpen = false;
     // Night flag the current input view was inflated with, so it can be rebuilt
     // if the theme preference changes while this process stays alive.
     private boolean viewIsNight = false;
@@ -57,6 +75,38 @@ public class RustInputMethodService extends InputMethodService {
     private boolean isRecording = false;
     private boolean pendingSwitchBack = false;
     private String lastStatus = "Initializing...";
+
+    private static final int ACTION_NONE = 0;
+    private static final int ACTION_CANCEL = 1;
+    private static final int ACTION_UNDO = 2;
+    private static final int ACTION_RETRY = 3;
+    private int actionKind = ACTION_NONE;
+
+    private static final int NOTICE_NONE = 0;
+    private static final int NOTICE_INFO = 1;
+    private static final int NOTICE_SUCCESS = 2;
+    private static final int NOTICE_ERROR = 3;
+    private int noticeKind = NOTICE_NONE;
+    private String noticeText;
+    private boolean undoAvailable = false;
+    private String undoInserted;
+    private String undoRaw;
+    private EditorTarget undoTarget;
+    private int undoSession = -1;
+    private String committedText;
+    private boolean retryAvailable = false;
+    private String retryRaw;
+    private EditorTarget retryTarget;
+    private int retrySeq = -1;
+    private long recordingStartedAt = 0;
+    private final Runnable recordingTick = new Runnable() {
+        @Override
+        public void run() {
+            if (!isRecording) return;
+            updateStatusRow();
+            mainHandler.postDelayed(this, 1000);
+        }
+    };
     // Key repeat settings
     private static final long REPEAT_INITIAL_DELAY = 400; // ms before repeat starts
     private static final long REPEAT_INTERVAL = 50; // ms between repeats
@@ -151,16 +201,37 @@ public class RustInputMethodService extends InputMethodService {
             });
 
             statusView = view.findViewById(R.id.ime_status_text);
-            progressBar = view.findViewById(R.id.ime_progress);
+            statusGroup = view.findViewById(R.id.ime_status_group);
+            statusDot = view.findViewById(R.id.ime_status_dot);
+            statusChevron = view.findViewById(R.id.ime_status_chevron);
+            actionButton = view.findViewById(R.id.ime_action);
+            settingsButton = view.findViewById(R.id.ime_settings);
             recordContainer = view.findViewById(R.id.ime_record_container);
             micIcon = view.findViewById(R.id.ime_mic_icon);
-            micLevelView = view.findViewById(R.id.ime_mic_level);
-            recordCircle = view.findViewById(R.id.ime_record_circle);
-            hintView = view.findViewById(R.id.ime_hint);
+            recordProgress = view.findViewById(R.id.ime_record_progress);
+            waveform = view.findViewById(R.id.ime_waveform);
             backspaceButton = view.findViewById(R.id.ime_backspace);
             spaceButton = view.findViewById(R.id.ime_space);
             enterButton = view.findViewById(R.id.ime_enter);
             switchKeyboardButton = view.findViewById(R.id.ime_switch_keyboard);
+            mainPanel = view.findViewById(R.id.ime_panel_main);
+            stylePanel = view.findViewById(R.id.ime_panel_style);
+            styleSwitch = view.findViewById(R.id.ime_style_switch);
+            bindStylePanel(view);
+
+            stylePanelOpen = false;
+            statusGroup.setOnClickListener(v -> openStylePanel());
+            actionButton.setOnClickListener(v -> onActionClicked());
+            settingsButton.setOnClickListener(v -> openAppSettings());
+            view.findViewById(R.id.ime_style_back).setOnClickListener(v -> closeStylePanel());
+            view.findViewById(R.id.ime_style_edit).setOnClickListener(v -> openAppSettings());
+            styleSwitch.setOnCheckedChangeListener((button, checked) -> {
+                PostProcessingSettings.setEnabled(this, checked);
+                refreshStylePanel();
+                updateStatusRow();
+            });
+
+            installTouchTargets(view);
 
             switchKeyboardButton.setOnClickListener(v -> {
                 if (isRecording) {
@@ -257,8 +328,7 @@ public class RustInputMethodService extends InputMethodService {
                 // Check microphone permission
                 if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
                         != PackageManager.PERMISSION_GRANTED) {
-                    if (statusView != null) statusView.setText(R.string.ime_need_mic);
-                    if (hintView != null) hintView.setText(R.string.ime_need_mic_hint);
+                    showNotice(getString(R.string.ime_need_mic));
                     return;
                 }
 
@@ -280,7 +350,6 @@ public class RustInputMethodService extends InputMethodService {
                 }
             });
 
-            tintRecordButton(false);
             updateUiState();
             return view;
         } catch (Exception e) {
@@ -289,6 +358,261 @@ public class RustInputMethodService extends InputMethodService {
             errorView.setText("Error loading keyboard: " + e.getMessage());
             return errorView;
         }
+    }
+
+    private void bindStylePanel(View view) {
+        styleTiles = new LinearLayout[]{
+                view.findViewById(R.id.ime_style_neutral),
+                view.findViewById(R.id.ime_style_polite),
+                view.findViewById(R.id.ime_style_ironic),
+                view.findViewById(R.id.ime_style_humorous)
+        };
+        styleNames = new TextView[]{
+                view.findViewById(R.id.ime_style_neutral_name),
+                view.findViewById(R.id.ime_style_polite_name),
+                view.findViewById(R.id.ime_style_ironic_name),
+                view.findViewById(R.id.ime_style_humorous_name)
+        };
+        styleHints = new TextView[]{
+                view.findViewById(R.id.ime_style_neutral_hint),
+                view.findViewById(R.id.ime_style_polite_hint),
+                view.findViewById(R.id.ime_style_ironic_hint),
+                view.findViewById(R.id.ime_style_humorous_hint)
+        };
+        styleChecks = new ImageView[]{
+                view.findViewById(R.id.ime_style_neutral_check),
+                view.findViewById(R.id.ime_style_polite_check),
+                view.findViewById(R.id.ime_style_ironic_check),
+                view.findViewById(R.id.ime_style_humorous_check)
+        };
+        styleIds = new String[]{
+                PostProcessingSettings.STYLE_NEUTRAL,
+                PostProcessingSettings.STYLE_POLITE,
+                PostProcessingSettings.STYLE_IRONIC,
+                PostProcessingSettings.STYLE_HUMOROUS
+        };
+        for (int i = 0; i < styleTiles.length; i++) {
+            final int index = i;
+            styleTiles[i].setOnClickListener(v -> applyStyle(styleIds[index]));
+        }
+        refreshStylePanel();
+    }
+
+    /** Expands the small status and style controls to a 44 dp touch target. */
+    private void installTouchTargets(View view) {
+        if (mainPanel != null) {
+            TouchDelegateGroup main = new TouchDelegateGroup(mainPanel);
+            main.add(mainPanel, statusGroup, 44);
+            main.add(mainPanel, actionButton, 44);
+            main.add(mainPanel, settingsButton, 44);
+            main.install(mainPanel);
+        }
+        if (stylePanel != null) {
+            TouchDelegateGroup style = new TouchDelegateGroup(stylePanel);
+            style.add(stylePanel, view.findViewById(R.id.ime_style_back), 44);
+            style.add(stylePanel, view.findViewById(R.id.ime_style_edit), 44);
+            style.add(stylePanel, styleSwitch, 44);
+            style.install(stylePanel);
+        }
+    }
+
+    private void refreshStylePanel() {
+        if (styleTiles == null || styleSwitch == null) return;
+        boolean enabled = PostProcessingSettings.isEnabled(this);
+        String current = PostProcessingSettings.getStyle(this);
+        styleSwitch.setChecked(enabled);
+        int accent = MaterialColors.getColor(styleSwitch,
+                com.google.android.material.R.attr.colorPrimary, 0xFF2F6BFF);
+        int outline = MaterialColors.getColor(styleSwitch,
+                com.google.android.material.R.attr.colorOutlineVariant, 0xFFC6C6CE);
+        int onSurface = MaterialColors.getColor(styleSwitch,
+                com.google.android.material.R.attr.colorOnSurface, 0xFF17181C);
+        int onSurfaceVariant = MaterialColors.getColor(styleSwitch,
+                com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5B5D68);
+        int surfaceVariant = MaterialColors.getColor(styleSwitch,
+                com.google.android.material.R.attr.colorSurfaceVariant, 0xFFE3E4E9);
+        for (int i = 0; i < styleTiles.length; i++) {
+            boolean selected = enabled && styleIds[i].equals(current);
+            GradientDrawable background = new GradientDrawable();
+            background.setCornerRadius(dp(12));
+            background.setStroke(dp(1), selected ? accent : outline);
+            background.setColor(selected
+                    ? withAlpha(accent, 0.12f)
+                    : withAlpha(surfaceVariant, 0.45f));
+            styleTiles[i].setBackground(background);
+            styleTiles[i].setAlpha(enabled ? 1f : 0.55f);
+            styleNames[i].setTextColor(selected ? accent : onSurface);
+            styleHints[i].setTextColor(selected ? accent : onSurfaceVariant);
+            if (styleChecks != null) {
+                styleChecks[i].setVisibility(selected ? View.VISIBLE : View.GONE);
+            }
+        }
+        View header = stylePanel == null ? null : stylePanel.findViewById(R.id.ime_style_switch_label);
+        if (header instanceof TextView) {
+            ((TextView) header).setText(enabled
+                    ? R.string.ime_style_processing
+                    : R.string.ime_style_choose);
+        }
+    }
+
+    private void applyStyle(String style) {
+        PostProcessingSettings.setStyle(this, style);
+        PostProcessingSettings.setEnabled(this, true);
+        refreshStylePanel();
+        closeStylePanel();
+    }
+
+    private void openStylePanel() {
+        if (stylePanel == null || mainPanel == null) return;
+        if (isRecording || awaitingTranscript || postProcessingActive) return;
+        stylePanelOpen = true;
+        refreshStylePanel();
+        mainPanel.setVisibility(View.GONE);
+        stylePanel.setVisibility(View.VISIBLE);
+    }
+
+    private void closeStylePanel() {
+        if (stylePanel == null || mainPanel == null) return;
+        stylePanelOpen = false;
+        stylePanel.setVisibility(View.GONE);
+        mainPanel.setVisibility(View.VISIBLE);
+        updateUiState();
+    }
+
+    private void openAppSettings() {
+        try {
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "could not open app settings", e);
+        }
+    }
+
+    private void onActionClicked() {
+        switch (actionKind) {
+            case ACTION_CANCEL:
+                cancelCurrent();
+                break;
+            case ACTION_UNDO:
+                undoProcessedText();
+                break;
+            case ACTION_RETRY:
+                retryProcessing();
+                break;
+            default:
+                break;
+        }
+    }
+
+    private void cancelCurrent() {
+        if (isRecording) {
+            try {
+                cancelRecording();
+            } catch (Throwable t) {
+                Log.w(TAG, "cancelRecording failed, falling back to stopRecording", t);
+                try { stopRecording(); } catch (Throwable ignored) { }
+            }
+            invalidateDictation();
+            updateRecordButtonUI(false);
+            updateUiState();
+            return;
+        }
+        if (awaitingTranscript || postProcessingActive) {
+            invalidateDictation();
+            awaitingTranscript = false;
+            updateRecordButtonUI(false);
+            updateUiState();
+        }
+    }
+
+    /**
+     * Puts the raw transcript back in place of the processed one. Only when the
+     * same field is still focused and the inserted fragment is untouched right
+     * before the cursor; otherwise the replacement could eat someone else's
+     * text, so it is refused with a notice.
+     */
+    private void undoProcessedText() {
+        if (!undoAvailable || undoInserted == null || undoRaw == null) return;
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null || !editorStillSame(undoTarget, undoSession)) {
+            clearUndo();
+            showNotice(getString(R.string.ime_field_changed));
+            return;
+        }
+        if (!removeInserted(ic, undoInserted)) {
+            clearUndo();
+            showNotice(getString(R.string.ime_field_changed));
+            return;
+        }
+        String raw = undoRaw;
+        clearUndo();
+        committedText = null;
+        if (raw != null) {
+            Log.d(TAG, "undo: restored rawLen=" + raw.length());
+            commitTranscribedText(ic, raw);
+        }
+        showSuccess(getString(R.string.ime_undo_done));
+    }
+
+    private void retryProcessing() {
+        if (!retryAvailable || retryRaw == null) return;
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null || !editorStillSame(retryTarget, targetInputSession)) {
+            clearRetry();
+            showNotice(getString(R.string.ime_field_changed));
+            return;
+        }
+        String inserted = committedText;
+        if (inserted == null || !removeInserted(ic, inserted)) {
+            clearRetry();
+            showNotice(getString(R.string.ime_field_changed));
+            return;
+        }
+        String raw = retryRaw;
+        EditorTarget target = retryTarget;
+        clearRetry();
+        setNotice(NOTICE_NONE, null, 0);
+        startPostProcessing(raw, dictationSeq, target);
+    }
+
+    private boolean editorStillSame(EditorTarget target, int session) {
+        InputConnection ic = getCurrentInputConnection();
+        EditorInfo info = getCurrentInputEditorInfo();
+        return inputActive && ic != null && isTextEditor(info)
+                && isSameField(target, info, session);
+    }
+
+    private static boolean removeInserted(InputConnection ic, String text) {
+        if (ic == null || text == null || text.isEmpty()) return false;
+        CharSequence before = ic.getTextBeforeCursor(text.length(), 0);
+        if (before == null || !text.contentEquals(before)) return false;
+        ic.deleteSurroundingText(text.length(), 0);
+        return true;
+    }
+
+    private void clearUndo() {
+        undoAvailable = false;
+        undoInserted = null;
+        undoRaw = null;
+        undoTarget = null;
+        undoSession = -1;
+    }
+
+    private void clearRetry() {
+        retryAvailable = false;
+        retryRaw = null;
+        retryTarget = null;
+        retrySeq = -1;
+    }
+
+    private int dp(float value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private static int withAlpha(int color, float alpha) {
+        return Color.argb(Math.round(255 * alpha), Color.red(color),
+                Color.green(color), Color.blue(color));
     }
 
     private void deleteBackward() {
@@ -460,7 +784,7 @@ public class RustInputMethodService extends InputMethodService {
         if (inputActive && postProcessingTask != null && targetEditor != null
                 && !isSameField(targetEditor, attribute, targetInputSession)) {
             cancelPostProcessing();
-            showNotice(getString(R.string.pp_field_changed));
+            showNotice(getString(R.string.ime_field_changed));
             updateUiState();
         }
         if (inputActive && pendingCommitText != null && pendingCommitTarget != null
@@ -468,7 +792,7 @@ public class RustInputMethodService extends InputMethodService {
             pendingCommitText = null;
             pendingCommitTarget = null;
             pendingCommitSession = -1;
-            showNotice(getString(R.string.pp_field_changed));
+            showNotice(getString(R.string.ime_field_changed));
         }
     }
 
@@ -523,37 +847,80 @@ public class RustInputMethodService extends InputMethodService {
     }
 
     private void updateRecordButtonUI(boolean recording) {
+        boolean wasRecording = isRecording;
         isRecording = recording;
         // Keep the screen awake while recording so it never sleeps mid-capture
         // and cuts the recording short. Cleared automatically once we stop.
         if (inputView != null) {
             inputView.setKeepScreenOn(recording);
         }
-        tintRecordButton(recording);
+        mainHandler.removeCallbacks(recordingTick);
         if (recording) {
-            statusView.setText(R.string.ime_listening);
-            hintView.setText(R.string.ime_tap_to_stop);
+            if (!wasRecording) recordingStartedAt = SystemClock.elapsedRealtime();
+            if (stylePanelOpen) closeStylePanel();
+            if (waveform != null) waveform.reset();
+            mainHandler.postDelayed(recordingTick, 1000);
         } else {
-            statusView.setText(R.string.voice_processing);
-            hintView.setText(R.string.ime_tap_to_record);
-            if (micLevelView != null) micLevelView.setLevel(0f);
+            recordingStartedAt = 0;
+            if (waveform != null) waveform.reset();
         }
+        updateUiState();
     }
 
-    /** Tints the round record button + mic: idle = primary, recording = error. */
-    private void tintRecordButton(boolean recording) {
-        int circleAttr = recording
-                ? com.google.android.material.R.attr.colorPrimary
-                : com.google.android.material.R.attr.colorPrimaryContainer;
-        int iconAttr = recording
-                ? com.google.android.material.R.attr.colorOnPrimary
-                : com.google.android.material.R.attr.colorOnPrimaryContainer;
-        if (recordCircle != null) {
-            recordCircle.setBackgroundTintList(ColorStateList.valueOf(
-                    MaterialColors.getColor(recordCircle, circleAttr)));
+    /**
+     * Paints the round button for the current state: accent microphone when
+     * idle, red stop while recording, spinner while text is on its way, green
+     * check after a processed insert, amber warning after a failure.
+     */
+    private void updateRecordVisual() {
+        if (recordContainer == null || micIcon == null) return;
+        boolean busy = awaitingTranscript || postProcessingActive;
+        int circle;
+        int iconTint;
+        int icon = R.drawable.ic_mic;
+        boolean showProgress = false;
+        int onStatusColor = viewIsNight ? 0xFF17171A : 0xFFFFFFFF;
+        if (isRecording) {
+            circle = getColor(R.color.record_red);
+            iconTint = onStatusColor;
+            icon = R.drawable.ic_stop;
+        } else if (busy) {
+            circle = MaterialColors.getColor(recordContainer,
+                    com.google.android.material.R.attr.colorPrimary, 0xFF2F6BFF);
+            iconTint = MaterialColors.getColor(recordContainer,
+                    com.google.android.material.R.attr.colorOnPrimary, 0xFFFFFFFF);
+            showProgress = true;
+        } else if (noticeKind == NOTICE_ERROR) {
+            circle = getColor(R.color.status_warn);
+            iconTint = onStatusColor;
+            icon = R.drawable.ic_error;
+        } else if (noticeKind == NOTICE_SUCCESS) {
+            circle = getColor(R.color.status_ok);
+            iconTint = onStatusColor;
+            icon = R.drawable.ic_check;
+        } else {
+            circle = MaterialColors.getColor(recordContainer,
+                    com.google.android.material.R.attr.colorPrimary, 0xFF2F6BFF);
+            iconTint = MaterialColors.getColor(recordContainer,
+                    com.google.android.material.R.attr.colorOnPrimary, 0xFFFFFFFF);
         }
-        if (micIcon != null) {
-            micIcon.setColorFilter(MaterialColors.getColor(micIcon, iconAttr));
+        recordContainer.setBackgroundTintList(ColorStateList.valueOf(circle));
+        recordContainer.setContentDescription(getString(
+                isRecording ? R.string.ime_tap_to_stop : R.string.ime_tap_to_record));
+        micIcon.setImageResource(icon);
+        micIcon.setColorFilter(iconTint);
+        micIcon.setVisibility(showProgress ? View.GONE : View.VISIBLE);
+        if (recordProgress != null) {
+            recordProgress.setVisibility(showProgress ? View.VISIBLE : View.GONE);
+            if (showProgress) {
+                recordProgress.setIndeterminateTintList(ColorStateList.valueOf(iconTint));
+            }
+        }
+        if (waveform != null) {
+            waveform.setBarColor(isRecording
+                    ? getColor(R.color.record_red)
+                    : MaterialColors.getColor(waveform,
+                            com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF8A8C96));
         }
     }
 
@@ -579,64 +946,145 @@ public class RustInputMethodService extends InputMethodService {
         mainHandler.post(() -> {
             Log.d(TAG, "Status: " + status);
             lastStatus = status;
+            boolean failed = status != null && status.startsWith("Error")
+                    && !ModelStore.NO_MODEL_STATUS.equals(status);
             // No pending state is cleared here: a status can arrive late from
             // an aborted dictation. Completion of the capture that is actually
             // awaited comes through onTextTranscribed or
             // onTranscriptionFinished, both carrying its dictation number.
-            updateUiState();
-            if (pendingSwitchBack && status != null && status.startsWith("Error")) {
+            if (failed) {
+                // Native errors are English diagnostics. The row shows a
+                // short Russian phrase instead of the raw message.
+                showNotice(getString(R.string.ime_recognize_failed));
+                releaseAudioFocus();
+            } else {
+                updateUiState();
+            }
+            if (pendingSwitchBack && failed) {
                 pendingSwitchBack = false;
                 switchAwayFromVoiceKeyboard();
-            }
-            if (status != null && status.startsWith("Error")) {
-                releaseAudioFocus();
             }
         });
     }
 
     private void updateUiState() {
-        boolean isLoading = lastStatus.contains("Loading") || lastStatus.contains("Initializing");
-        boolean isWaiting = lastStatus.contains("Waiting");
-        boolean isTranscribing = lastStatus.contains("Transcribing") || lastStatus.contains("Processing");
-        boolean isError = lastStatus.startsWith("Error");
-        boolean isReady = lastStatus.equals("Ready");
-        boolean noModel = !isRecording && !ModelStore.hasAnyModel(this);
-        boolean busy = isTranscribing || isWaiting || awaitingTranscript || postProcessingActive;
-
-        // Don't show internal loading states to the user
-        if (statusView != null && !isRecording) {
-            if (isError && !lastStatus.equals(ModelStore.NO_MODEL_STATUS)) {
-                statusView.setText(lastStatus);
-            } else if (postProcessingActive) {
-                statusView.setText(R.string.pp_processing);
-            } else if (busy) {
-                statusView.setText(R.string.voice_processing);
-            } else if (noModel) {
-                statusView.setText(R.string.no_model_title);
-            } else {
-                statusView.setText(R.string.ime_tap_to_record);
-            }
-        }
-
-        // Hide progress bar - don't expose model loading to user
-        if (progressBar != null) {
-            progressBar.setVisibility(View.GONE);
-        }
-
-        // Disable the button only while busy. After an error it stays usable:
+        if (statusView == null) return;
+        updateStatusRow();
+        updateRecordVisual();
+        // Disable only while busy. After an error the button stays usable:
         // most errors are transient (no audio, storage was full while
         // extracting the model, mic busy), and the next attempt retries.
+        boolean busy = awaitingTranscript || postProcessingActive;
         if (recordContainer != null) {
             recordContainer.setEnabled(!busy);
-            recordContainer.setAlpha(busy ? 0.5f : 1.0f);
+        }
+    }
+
+    /**
+     * One line above the wave: state on the left, action and settings on the
+     * right. The words carry the state, the dot only repeats it in colour.
+     */
+    private void updateStatusRow() {
+        if (statusView == null) return;
+        boolean enabled = PostProcessingSettings.isEnabled(this);
+        boolean noModel = !isRecording && !ModelStore.hasAnyModel(this);
+        int dot;
+        int textColor = MaterialColors.getColor(statusView,
+                com.google.android.material.R.attr.colorOnSurface, 0xFF17181C);
+        String text;
+        boolean chevron = false;
+        int action = ACTION_NONE;
+        int actionIcon = 0;
+        String actionDesc = null;
+
+        if (isRecording) {
+            dot = getColor(R.color.record_red);
+            long elapsed = Math.max(0, SystemClock.elapsedRealtime() - recordingStartedAt) / 1000;
+            text = getString(R.string.ime_listening_timer,
+                    String.format(Locale.getDefault(), "%d:%02d", elapsed / 60, elapsed % 60));
+            action = ACTION_CANCEL;
+            actionIcon = R.drawable.ic_close;
+            actionDesc = getString(R.string.ime_cancel);
+        } else if (postProcessingActive) {
+            dot = MaterialColors.getColor(statusView,
+                    com.google.android.material.R.attr.colorPrimary, 0xFF2F6BFF);
+            text = getString(R.string.ime_processing_text);
+            action = ACTION_CANCEL;
+            actionIcon = R.drawable.ic_close;
+            actionDesc = getString(R.string.ime_cancel);
+        } else if (awaitingTranscript) {
+            dot = MaterialColors.getColor(statusView,
+                    com.google.android.material.R.attr.colorPrimary, 0xFF2F6BFF);
+            text = getString(R.string.ime_recognizing);
+            action = ACTION_CANCEL;
+            actionIcon = R.drawable.ic_close;
+            actionDesc = getString(R.string.ime_cancel);
+        } else if (noticeKind == NOTICE_SUCCESS) {
+            dot = getColor(R.color.status_ok);
+            text = noticeText != null ? noticeText : getString(R.string.ime_done);
+            if (undoAvailable) {
+                action = ACTION_UNDO;
+                actionIcon = R.drawable.ic_undo;
+                actionDesc = getString(R.string.ime_undo);
+            }
+        } else if (noticeKind == NOTICE_ERROR) {
+            dot = getColor(R.color.status_warn);
+            text = noticeText != null ? noticeText : getString(R.string.ime_failed);
+            if (retryAvailable) {
+                action = ACTION_RETRY;
+                actionIcon = R.drawable.ic_refresh;
+                actionDesc = getString(R.string.ime_retry);
+            }
+        } else if (noticeKind == NOTICE_INFO) {
+            dot = MaterialColors.getColor(statusView,
+                    com.google.android.material.R.attr.colorPrimary, 0xFF2F6BFF);
+            text = noticeText != null ? noticeText : getString(R.string.ime_done);
+        } else if (noModel) {
+            dot = getColor(R.color.status_warn);
+            text = getString(R.string.no_model_title);
+            chevron = true;
+        } else {
+            dot = enabled
+                    ? MaterialColors.getColor(statusView,
+                            com.google.android.material.R.attr.colorPrimary, 0xFF2F6BFF)
+                    : MaterialColors.getColor(statusView,
+                            com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF8A8C96);
+            text = enabled
+                    ? getString(R.string.ime_status_style, styleName())
+                    : getString(R.string.ime_status_off);
+            chevron = true;
         }
 
-        if (hintView != null && !isRecording) {
-            if (postProcessingActive) {
-                hintView.setText(R.string.pp_processing_hint);
-            } else {
-                hintView.setText(noModel ? R.string.ime_no_model_hint : R.string.ime_tap_to_record);
+        statusView.setText(text);
+        statusView.setTextColor(textColor);
+        if (statusDot != null) {
+            statusDot.setBackgroundTintList(ColorStateList.valueOf(dot));
+        }
+        if (statusChevron != null) {
+            statusChevron.setVisibility(chevron ? View.VISIBLE : View.GONE);
+        }
+        actionKind = action;
+        if (actionButton != null) {
+            actionButton.setVisibility(action == ACTION_NONE ? View.GONE : View.VISIBLE);
+            if (actionIcon != 0) {
+                ((ImageView) actionButton).setImageResource(actionIcon);
+                actionButton.setContentDescription(actionDesc);
             }
+        }
+    }
+
+    private String styleName() {
+        switch (PostProcessingSettings.getStyle(this)) {
+            case PostProcessingSettings.STYLE_POLITE:
+                return getString(R.string.style_polite);
+            case PostProcessingSettings.STYLE_IRONIC:
+                return getString(R.string.style_ironic);
+            case PostProcessingSettings.STYLE_HUMOROUS:
+                return getString(R.string.style_humorous);
+            case PostProcessingSettings.STYLE_CUSTOM:
+                return getString(R.string.style_custom);
+            default:
+                return getString(R.string.style_neutral);
         }
     }
 
@@ -667,7 +1115,7 @@ public class RustInputMethodService extends InputMethodService {
             }
             if (!PostProcessingSettings.isConfigured(this)) {
                 deliverDictationText(text, seq, targetEditor);
-                showNotice(getString(R.string.pp_not_configured));
+                showNotice(getString(R.string.ime_not_configured));
                 return;
             }
             startPostProcessing(text, seq, targetEditor);
@@ -697,6 +1145,8 @@ public class RustInputMethodService extends InputMethodService {
      */
     private void startPostProcessing(String rawText, int seq, EditorTarget target) {
         postProcessingActive = true;
+        clearRetry();
+        setNotice(NOTICE_NONE, null, 0);
         updateUiState();
 
         postProcessingTask = PostProcessor.run(this, rawText, (cleaned, error) -> {
@@ -710,9 +1160,10 @@ public class RustInputMethodService extends InputMethodService {
             postProcessingActive = false;
 
             if (error != null) {
-                deliverDictationText(rawText, seq, target);
-                showNotice(getString(R.string.pp_failed_fallback,
-                        PostProcessingLogic.shortError(error)));
+                if (deliverDictationText(rawText, seq, target)) {
+                    rememberRetry(rawText, target, seq);
+                }
+                showNotice(getString(R.string.ime_failed));
                 return;
             }
             // Some models answer "эээ, ммм" with the same filler sounds
@@ -724,13 +1175,35 @@ public class RustInputMethodService extends InputMethodService {
                 if (PostProcessingLogic.isFillerOnly(rawText)) {
                     handleNoSpeech();
                 } else {
-                    deliverDictationText(rawText, seq, target);
-                    showNotice(getString(R.string.pp_empty_fallback));
+                    if (deliverDictationText(rawText, seq, target)) {
+                        rememberRetry(rawText, target, seq);
+                    }
+                    showNotice(getString(R.string.ime_empty));
                 }
                 return;
             }
-            deliverDictationText(cleaned, seq, target);
+            if (deliverDictationText(cleaned, seq, target)) {
+                rememberUndo(cleaned, rawText, target);
+            }
         });
+    }
+
+    private void rememberUndo(String inserted, String raw, EditorTarget target) {
+        undoAvailable = true;
+        undoInserted = committedText != null ? committedText : inserted;
+        undoRaw = raw;
+        undoTarget = target;
+        undoSession = targetInputSession;
+        clearRetry();
+        setNotice(NOTICE_SUCCESS, getString(R.string.ime_done), 0);
+    }
+
+    private void rememberRetry(String raw, EditorTarget target, int seq) {
+        retryAvailable = true;
+        retryRaw = raw;
+        retryTarget = target;
+        retrySeq = seq;
+        clearUndo();
     }
 
     /**
@@ -739,11 +1212,11 @@ public class RustInputMethodService extends InputMethodService {
      * same field when no editor is live right now) instead of being pasted
      * into the wrong place.
      */
-    private void deliverDictationText(String text, int seq, EditorTarget target) {
-        if (seq != dictationSeq) return;
+    private boolean deliverDictationText(String text, int seq, EditorTarget target) {
+        if (seq != dictationSeq) return false;
         if (text == null || text.trim().isEmpty()) {
             handleNoSpeech();
-            return;
+            return false;
         }
 
         InputConnection ic = getCurrentInputConnection();
@@ -753,13 +1226,13 @@ public class RustInputMethodService extends InputMethodService {
         if (editorActive && isSameField(target, info, targetInputSession)) {
             commitTranscribedText(ic, text + " ");
             finishDictationUi();
-            return;
+            return true;
         }
 
         if (editorActive) {
             finishDictationUi();
-            showNotice(getString(R.string.pp_field_changed));
-            return;
+            showNotice(getString(R.string.ime_field_changed));
+            return false;
         }
 
         // No editor is focused right now (common on long transcribes where a
@@ -770,16 +1243,17 @@ public class RustInputMethodService extends InputMethodService {
         pendingCommitSession = targetInputSession;
         finishDictationUi();
         if (!pendingSwitchBack) {
-            showNotice(getString(R.string.pp_deferred));
+            showNotice(getString(R.string.ime_deferred));
         }
+        return false;
     }
 
     private void handleNoSpeech() {
         awaitingTranscript = false;
         lastStatus = "Ready";
+        releaseAudioFocus();
         updateRecordButtonUI(false);
-        updateUiState();
-        if (statusView != null) statusView.setText(R.string.voice_no_speech);
+        showNotice(getString(R.string.voice_no_speech));
         if (pendingSwitchBack) {
             pendingSwitchBack = false;
             switchAwayFromVoiceKeyboard();
@@ -801,19 +1275,34 @@ public class RustInputMethodService extends InputMethodService {
     /**
      * Shows a short explanation and returns to the idle status after a few
      * seconds. The token makes sure a newer status (or a new recording) is not
-     * overwritten by an older timer.
+     * overwritten by an older timer. Success stays until the next dictation so
+     * the undo arrow does not vanish while it is still useful.
      */
-    private void showNotice(String message) {
+    private void setNotice(int kind, String text, long timeoutMs) {
         if (statusView == null) return;
         final int token = ++noticeToken;
-        statusView.setText(message);
+        noticeKind = kind;
+        noticeText = text;
+        updateUiState();
+        if (timeoutMs <= 0) return;
         mainHandler.postDelayed(() -> {
-            if (token != noticeToken || isRecording || postProcessingActive || awaitingTranscript) {
+            if (token != noticeToken || isRecording
+                    || postProcessingActive || awaitingTranscript) {
                 return;
             }
+            noticeKind = NOTICE_NONE;
+            noticeText = null;
             lastStatus = "Ready";
             updateUiState();
-        }, 6000);
+        }, timeoutMs);
+    }
+
+    private void showNotice(String message) {
+        setNotice(NOTICE_ERROR, message, 8000);
+    }
+
+    private void showSuccess(String message) {
+        setNotice(NOTICE_SUCCESS, message, 0);
     }
 
     /** Starts a new dictation and makes every older result stale. */
@@ -822,6 +1311,11 @@ public class RustInputMethodService extends InputMethodService {
         pendingTranscriptSeq = -1;
         awaitingTranscript = false;
         noticeToken++;
+        noticeKind = NOTICE_NONE;
+        noticeText = null;
+        committedText = null;
+        clearUndo();
+        clearRetry();
         cancelPostProcessing();
         targetEditor = EditorTarget.from(getCurrentInputEditorInfo());
         targetInputSession = inputSession;
@@ -833,6 +1327,11 @@ public class RustInputMethodService extends InputMethodService {
         pendingTranscriptSeq = -1;
         awaitingTranscript = false;
         noticeToken++;
+        noticeKind = NOTICE_NONE;
+        noticeText = null;
+        committedText = null;
+        clearUndo();
+        clearRetry();
         cancelPostProcessing();
     }
 
@@ -855,6 +1354,7 @@ public class RustInputMethodService extends InputMethodService {
             committed = " " + committed;
         }
         ic.commitText(committed, 1);
+        committedText = committed;
 
         if (!pendingSwitchBack && new File(getFilesDir(), "select_transcription").exists()) {
             android.view.inputmethod.ExtractedText et = ic.getExtractedText(
@@ -882,7 +1382,7 @@ public class RustInputMethodService extends InputMethodService {
             pendingCommitText = null;
             pendingCommitTarget = null;
             pendingCommitSession = -1;
-            showNotice(getString(R.string.pp_field_changed));
+            showNotice(getString(R.string.ime_field_changed));
             return;
         }
         commitTranscribedText(ic, pendingCommitText);
@@ -892,8 +1392,8 @@ public class RustInputMethodService extends InputMethodService {
     }
 
     public void onAudioLevel(float level) {
-        if (micLevelView != null) {
-            mainHandler.post(() -> micLevelView.setLevel(level));
+        if (waveform != null) {
+            mainHandler.post(() -> waveform.setLevel(level));
         }
     }
 

@@ -19,11 +19,18 @@ final class PostProcessingSettings {
     static final String ASSET_PROMPT = "post_processing_prompt.txt";
     static final int DEFAULT_TIMEOUT_MS = 20_000;
 
+    static final String STYLE_NEUTRAL = "neutral";
+    static final String STYLE_POLITE = "polite";
+    static final String STYLE_IRONIC = "ironic";
+    static final String STYLE_HUMOROUS = "humorous";
+    static final String STYLE_CUSTOM = "custom";
+
     private static final String PREFS = "post_processing";
     private static final String KEY_ENABLED = "enabled";
     private static final String KEY_ENDPOINT = "endpoint";
     private static final String KEY_MODEL = "model";
     private static final String KEY_PROMPT = "prompt";
+    private static final String KEY_STYLE = "style";
 
     private static volatile String cachedDefaultPrompt;
 
@@ -88,10 +95,56 @@ final class PostProcessingSettings {
     /** The stored instruction, or the bundled Handy-derived default. */
     static String getPrompt(Context context) {
         String stored = prefs(context).getString(KEY_PROMPT, null);
-        if (stored != null && !stored.trim().isEmpty()) {
-            return stored;
+        String base = (stored != null && !stored.trim().isEmpty())
+                ? stored
+                : defaultPrompt(context);
+        String style = styleInstruction(context);
+        return style.isEmpty() ? base : style + "\n\n" + base;
+    }
+
+    /** neutral, polite, ironic, humorous or custom. */
+    static String getStyle(Context context) {
+        String value = prefs(context).getString(KEY_STYLE, STYLE_NEUTRAL);
+        if (STYLE_POLITE.equals(value) || STYLE_IRONIC.equals(value)
+                || STYLE_HUMOROUS.equals(value) || STYLE_CUSTOM.equals(value)) {
+            return value;
         }
-        return defaultPrompt(context);
+        return STYLE_NEUTRAL;
+    }
+
+    static void setStyle(Context context, String style) {
+        String value = style == null ? STYLE_NEUTRAL : style;
+        prefs(context).edit().putString(KEY_STYLE, value).apply();
+    }
+
+    /**
+     * A short tone instruction prepended to the base prompt. The base prompt
+     * says to keep the speaker's tone, so every non-neutral style has to say
+     * explicitly that this instruction wins. A custom variant lives in the
+     * stored prompt instead.
+     */
+    static String styleInstruction(Context context) {
+        switch (getStyle(context)) {
+            case STYLE_POLITE:
+                return "Стиль ответа: вежливо. Обращайся к собеседнику на «вы», "
+                        + "смягчай прямые приказы и резкие формулировки, сохраняя смысл, "
+                        + "факты, числа, имена, отрицания, сомнения и команды. Не добавляй "
+                        + "вежливых вступлений и благодарностей, которых не было. Это "
+                        + "указание важнее общего правила сохранять исходный тон.";
+            case STYLE_IRONIC:
+                return "Стиль ответа: иронично. Передай тот же смысл с лёгкой иронией "
+                        + "и насмешливой подачей, не добавляя фактов и не превращая текст "
+                        + "в издёвку или оскорбление. Сохрани отрицания, числа, имена и "
+                        + "команды. Это указание важнее общего правила сохранять исходный тон.";
+            case STYLE_HUMOROUS:
+                return "Стиль ответа: с юмором. Передай тот же смысл шутливо, можно с "
+                        + "уместной иронией и одним эмодзи, если он передаёт уже выраженную "
+                        + "эмоцию. Не добавляй новых фактов, не меняй отрицания, числа, имена "
+                        + "и команды, не превращай деловой текст в неуместную шутку. Это "
+                        + "указание важнее общего правила сохранять исходный тон.";
+            default:
+                return "";
+        }
     }
 
     static void setPrompt(Context context, String prompt) {

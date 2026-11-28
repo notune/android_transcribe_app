@@ -4,14 +4,11 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-
-    <!-- Space key symbol (⎵) -->
-    <!-- Open bracket shape: down, across, up -->
+    <!-- Space: one calm line. -->
     <path
-        android:pathData="M5,10 L5,16 L19,16 L19,10"
+        android:pathData="M6,12 L18,12"
         android:strokeWidth="2"
-        android:strokeColor="#333333"
+        android:strokeColor="@android:color/white"
         android:fillColor="@android:color/transparent"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"/>
+        android:strokeLineCap="round" />
 </vector>
