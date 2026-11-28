@@ -97,7 +97,7 @@ public class RustInputMethodService extends InputMethodService {
     private boolean retryAvailable = false;
     private String retryRaw;
     private EditorTarget retryTarget;
-    private int retrySeq = -1;
+    private int retrySession = -1;
     private long recordingStartedAt = 0;
     private final Runnable recordingTick = new Runnable() {
         @Override
@@ -558,13 +558,13 @@ public class RustInputMethodService extends InputMethodService {
     private void retryProcessing() {
         if (!retryAvailable || retryRaw == null) return;
         InputConnection ic = getCurrentInputConnection();
-        if (ic == null || !editorStillSame(retryTarget, targetInputSession)) {
+        if (ic == null || !editorStillSame(retryTarget, retrySession)) {
             clearRetry();
             showNotice(getString(R.string.ime_field_changed));
             return;
         }
         String inserted = committedText;
-        if (inserted == null || !removeInserted(ic, inserted)) {
+        if (inserted == null) {
             clearRetry();
             showNotice(getString(R.string.ime_field_changed));
             return;
@@ -573,7 +573,10 @@ public class RustInputMethodService extends InputMethodService {
         EditorTarget target = retryTarget;
         clearRetry();
         setNotice(NOTICE_NONE, null, 0);
-        startPostProcessing(raw, dictationSeq, target);
+        // Keep the raw transcript in the field until the new answer is ready:
+        // a cancelled or failed retry must not leave the user with an empty
+        // field.
+        startPostProcessing(raw, dictationSeq, target, inserted);
     }
 
     private boolean editorStillSame(EditorTarget target, int session) {
@@ -585,6 +588,13 @@ public class RustInputMethodService extends InputMethodService {
 
     private static boolean removeInserted(InputConnection ic, String text) {
         if (ic == null || text == null || text.isEmpty()) return false;
+        // With "select transcription" the inserted fragment is selected, and
+        // getTextBeforeCursor looks before the selection start. Prefer the
+        // selection so undo and retry keep working there too.
+        CharSequence selected = ic.getSelectedText(0);
+        if (selected != null && selected.length() > 0 && text.contentEquals(selected)) {
+            return ic.commitText("", 1);
+        }
         CharSequence before = ic.getTextBeforeCursor(text.length(), 0);
         if (before == null || !text.contentEquals(before)) return false;
         ic.deleteSurroundingText(text.length(), 0);
@@ -603,7 +613,7 @@ public class RustInputMethodService extends InputMethodService {
         retryAvailable = false;
         retryRaw = null;
         retryTarget = null;
-        retrySeq = -1;
+        retrySession = -1;
     }
 
     private int dp(float value) {
@@ -1144,6 +1154,20 @@ public class RustInputMethodService extends InputMethodService {
      * inserts it unchanged.
      */
     private void startPostProcessing(String rawText, int seq, EditorTarget target) {
+        startPostProcessing(rawText, seq, target, null);
+    }
+
+    /**
+     * Runs the optional clean-up request. The raw text is kept aside: every
+     * failure path (network, timeout, HTTP error, truncated or empty answer)
+     * leaves it in the field.
+     *
+     * @param replaceInserted exact fragment already in the field, when this is
+     *     a retry. It is replaced only by a usable answer and stays untouched
+     *     if the request fails or is cancelled.
+     */
+    private void startPostProcessing(String rawText, int seq, EditorTarget target,
+                                     String replaceInserted) {
         postProcessingActive = true;
         clearRetry();
         setNotice(NOTICE_NONE, null, 0);
@@ -1160,8 +1184,10 @@ public class RustInputMethodService extends InputMethodService {
             postProcessingActive = false;
 
             if (error != null) {
-                if (deliverDictationText(rawText, seq, target)) {
-                    rememberRetry(rawText, target, seq);
+                if (replaceInserted != null) {
+                    rememberRetry(rawText, target);
+                } else if (deliverDictationText(rawText, seq, target)) {
+                    rememberRetry(rawText, target);
                 }
                 showNotice(getString(R.string.ime_failed));
                 return;
@@ -1172,20 +1198,49 @@ public class RustInputMethodService extends InputMethodService {
             boolean usable = cleaned != null && !cleaned.trim().isEmpty()
                     && !PostProcessingLogic.isFillerOnly(cleaned);
             if (!usable) {
-                if (PostProcessingLogic.isFillerOnly(rawText)) {
+                if (replaceInserted != null) {
+                    rememberRetry(rawText, target);
+                    showNotice(getString(R.string.ime_empty));
+                } else if (PostProcessingLogic.isFillerOnly(rawText)) {
                     handleNoSpeech();
                 } else {
                     if (deliverDictationText(rawText, seq, target)) {
-                        rememberRetry(rawText, target, seq);
+                        rememberRetry(rawText, target);
                     }
                     showNotice(getString(R.string.ime_empty));
                 }
                 return;
             }
-            if (deliverDictationText(cleaned, seq, target)) {
+            boolean delivered = replaceInserted == null
+                    ? deliverDictationText(cleaned, seq, target)
+                    : replaceDictationText(cleaned, seq, target, replaceInserted);
+            if (delivered) {
                 rememberUndo(cleaned, rawText, target);
             }
         });
+    }
+
+    /**
+     * Swaps a retried transcript for the processed answer. If the raw text was
+     * edited or the field changed, nothing is deleted and the user gets a
+     * notice instead.
+     */
+    private boolean replaceDictationText(String text, int seq, EditorTarget target,
+                                         String inserted) {
+        if (seq != dictationSeq) return false;
+        InputConnection ic = getCurrentInputConnection();
+        EditorInfo info = getCurrentInputEditorInfo();
+        boolean editorActive = inputActive && ic != null && isTextEditor(info);
+        if (editorActive && isSameField(target, info, targetInputSession)
+                && removeInserted(ic, inserted)) {
+            commitTranscribedText(ic, text + " ");
+            finishDictationUi();
+            return true;
+        }
+        finishDictationUi();
+        clearRetry();
+        showNotice(getString(R.string.ime_field_changed));
+        return false;
     }
 
     private void rememberUndo(String inserted, String raw, EditorTarget target) {
@@ -1198,11 +1253,11 @@ public class RustInputMethodService extends InputMethodService {
         setNotice(NOTICE_SUCCESS, getString(R.string.ime_done), 0);
     }
 
-    private void rememberRetry(String raw, EditorTarget target, int seq) {
+    private void rememberRetry(String raw, EditorTarget target) {
         retryAvailable = true;
         retryRaw = raw;
         retryTarget = target;
-        retrySeq = seq;
+        retrySession = targetInputSession;
         clearUndo();
     }
 

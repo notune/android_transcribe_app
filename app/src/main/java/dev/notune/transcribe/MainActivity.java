@@ -491,7 +491,9 @@ public class MainActivity extends AppCompatActivity {
         container.addView(note);
 
         EditText edit = new EditText(this);
-        edit.setText(PostProcessingSettings.getPrompt(this));
+        // Only the base instruction: the selected style is applied separately
+        // at request time, otherwise saving would bake it into the base.
+        edit.setText(PostProcessingSettings.getBasePrompt(this));
         edit.setGravity(Gravity.TOP | Gravity.START);
         edit.setInputType(InputType.TYPE_CLASS_TEXT
                 | InputType.TYPE_TEXT_FLAG_MULTI_LINE

@@ -93,11 +93,20 @@ final class PostProcessingSettings {
     }
 
     /** The stored instruction, or the bundled Handy-derived default. */
-    static String getPrompt(Context context) {
+    static String getBasePrompt(Context context) {
         String stored = prefs(context).getString(KEY_PROMPT, null);
-        String base = (stored != null && !stored.trim().isEmpty())
+        return (stored != null && !stored.trim().isEmpty())
                 ? stored
                 : defaultPrompt(context);
+    }
+
+    /**
+     * The instruction sent with the request: the style line plus the base
+     * instruction. The editor must use {@link #getBasePrompt} so saving it
+     * never bakes the current style into the stored base.
+     */
+    static String getPrompt(Context context) {
+        String base = getBasePrompt(context);
         String style = styleInstruction(context);
         return style.isEmpty() ? base : style + "\n\n" + base;
     }
