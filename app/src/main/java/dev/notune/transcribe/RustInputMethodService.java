@@ -589,11 +589,12 @@ public class RustInputMethodService extends InputMethodService {
     private static boolean removeInserted(InputConnection ic, String text) {
         if (ic == null || text == null || text.isEmpty()) return false;
         // With "select transcription" the inserted fragment is selected, and
-        // getTextBeforeCursor looks before the selection start. Prefer the
-        // selection so undo and retry keep working there too.
+        // getTextBeforeCursor looks before the selection start. A selection is
+        // only safe to delete when it is exactly the inserted fragment;
+        // anything else belongs to the user and must stay untouched.
         CharSequence selected = ic.getSelectedText(0);
-        if (selected != null && selected.length() > 0 && text.contentEquals(selected)) {
-            return ic.commitText("", 1);
+        if (selected != null && selected.length() > 0) {
+            return text.contentEquals(selected) && ic.commitText("", 1);
         }
         CharSequence before = ic.getTextBeforeCursor(text.length(), 0);
         if (before == null || !text.contentEquals(before)) return false;
@@ -1345,6 +1346,10 @@ public class RustInputMethodService extends InputMethodService {
                     || postProcessingActive || awaitingTranscript) {
                 return;
             }
+            // An error with a retry stays until the next dictation, a field
+            // change or an explicit dismissal: the timer must not remove the
+            // only way to repeat the processing.
+            if (retryAvailable && noticeKind == NOTICE_ERROR) return;
             noticeKind = NOTICE_NONE;
             noticeText = null;
             lastStatus = "Ready";
