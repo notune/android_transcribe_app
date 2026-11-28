@@ -484,32 +484,26 @@ public class BubbleService extends AccessibilityService {
             // the untouched content is short and hint-like (≤40 chars, ≤6 words,
             // or matching the node's exposed hint text).
             String base = now;
-            // Placeholder strip ONLY when nothing was typed since focus AND
-            // the content is what the field had at focus (or was empty then).
-            // NOTE: no cross-call memory here on purpose — a "known content"
-            // map poisons the strip when the same view id is re-used by
-            // another chat/screen (shared compose fields), leaving stale
-            // placeholders glued to the dictation. focusSnapshot +
-            // userTypedSinceFocus are the single source of truth.
+            // DEFINITIONAL strip: if the content equals the hint the app
+            // exposes on this node, it IS the placeholder — regardless of
+            // timing, events, or anything else. A hint can never be user
+            // data. This closes late placeholder renders (>500ms) that the
+            // timing heuristic can't classify.
+            CharSequence hintNow = focusedEditable.getHintText();
+            if (hintNow != null && hintNow.toString().contentEquals(now)) {
+                base = "";
+            } else {
+            // Behavioral strip: nothing typed since focus AND content is
+            // what the field had at focus (or was empty then) AND it looks
+            // like a label (short single-line). Multi-line or long content
+            // (signatures, templates, drafts) is NEVER stripped.
             boolean isEmptyish2 = !userTypedSinceFocus
                     && (now.equals(focusSnapshot) || focusSnapshot.isEmpty())
                     && !now.isEmpty();
             if (isEmptyish2) {
-                // Generic rule — works in ANY app, no per-app list:
-                // No text event since focus = the user never typed here, so
-                // the content is app-provided. Strip it when it looks like a
-                // placeholder (short single-line label) and the field was
-                // empty-or-identical at focus. Two cases covered:
-                //  a) placeholder present at focus (Signal "Signal message")
-                //  b) placeholder rendered ASYNC after focus (Keep "Note",
-                //     Telegram "Message") — focusSnapshot was empty
-                // Multi-line or long content (email signatures, templates,
-                // drafts) is NEVER stripped regardless of length rules.
-                CharSequence hint = focusedEditable.getHintText();
-                boolean hintMatch = hint != null && hint.toString().contentEquals(now);
                 boolean shortOneLiner = now.length() < 40 && !now.contains("\n");
-                boolean unchangedOrEmpty = now.equals(focusSnapshot) || focusSnapshot.isEmpty();
-                if ((hintMatch || shortOneLiner) && unchangedOrEmpty) base = "";
+                if (shortOneLiner) base = "";
+            }
             }
             // Insert at the cursor position when available; append otherwise.
             // Cursor info is read synchronously; if the app doesn't expose it
