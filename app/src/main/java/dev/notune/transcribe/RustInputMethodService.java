@@ -550,7 +550,10 @@ public class RustInputMethodService extends InputMethodService {
         committedText = null;
         if (raw != null) {
             Log.d(TAG, "undo: restored rawLen=" + raw.length());
-            commitTranscribedText(ic, raw);
+            // The processed fragment carried a trailing separator so text that
+            // followed it stayed apart. Restore the same separator, otherwise
+            // the returned words glue to the next word in the field.
+            commitTranscribedText(ic, raw.endsWith(" ") ? raw : raw + " ");
         }
         showSuccess(getString(R.string.ime_undo_done));
     }
