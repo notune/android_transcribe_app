@@ -63,9 +63,16 @@ public class TouchDelegateGroup extends TouchDelegate {
     private void rebuild() {
         if (installedOn == null) return;
         delegates.clear();
-        Rect bounds = new Rect();
         for (Target target : targets) {
-            bounds.setEmpty();
+            // Hidden actions keep their last measured size but are not on
+            // screen; a hit area for them would fire invisible buttons.
+            if (target.child.getVisibility() != View.VISIBLE) continue;
+            // A fresh rectangle per target: TouchDelegate keeps the instance,
+            // so a shared one would give every delegate the last child's area.
+            Rect bounds = new Rect();
+            // offsetDescendantRectToMyCoords only shifts a rectangle, so it
+            // has to start from the child's own drawing rect, not empty.
+            target.child.getDrawingRect(bounds);
             target.parent.offsetDescendantRectToMyCoords(target.child, bounds);
             if (bounds.isEmpty()) continue;
             int dx = Math.max(0, (target.minPx - bounds.width()) / 2);
