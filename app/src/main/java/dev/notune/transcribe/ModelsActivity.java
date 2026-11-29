@@ -155,7 +155,7 @@ public class ModelsActivity extends AppCompatActivity {
      * model doesn't support are degraded by the engine at run time.
      */
     private static final String[] LANGUAGE_TAGS = {
-            "", "bg-BG", "ca", "hr-HR", "cs-CZ", "da-DK", "nl-NL", "en-US",
+            "", "bg-BG", "ca-ES", "hr-HR", "cs-CZ", "da-DK", "nl-NL", "en-US",
             "en-GB", "et-EE", "fi-FI", "fr-FR", "de-DE", "el-GR", "hu-HU",
             "it-IT", "lv-LV", "lt-LT", "mt-MT", "pl-PL", "pt-PT", "pt-BR",
             "ro-RO", "ru-RU", "sk-SK", "sl-SI", "es-ES", "sv-SE", "uk-UA",
