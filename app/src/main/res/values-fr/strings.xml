@@ -4,7 +4,7 @@
     <string name="welcome_subtitle">Entièrement hors ligne, privé et rapide.</string>
 
     <string name="section_ime">Alternative : clavier vocal</string>
-    <string name="desc_ime">Vous préférez un clavier dédié ? Activez le clavier Offline Voice Input, puis passez-y depuis le sélecteur de clavier quand vous voulez la saisie vocale comme clavier à part entière.</string>
+    <string name="desc_ime">Vous préférez un clavier dédié ? Activez le clavier VoxFlow, puis passez-y depuis le sélecteur de clavier quand vous voulez la saisie vocale comme clavier à part entière.</string>
     <string name="btn_ime_settings">Ouvrir les paramètres du clavier</string>
 
     <string name="section_subs">Sous-titres en direct</string>
@@ -88,7 +88,7 @@
     <string name="models_desc_no_builtin">Importez n\'importe quel modèle GGUF transcribe.cpp téléchargé. L\'application reste entièrement hors ligne ; les téléchargements passent par votre navigateur.</string>
     <string name="model_desc_recommended">Recommandé · russe avec ponctuation et majuscules</string>
     <string name="voice_status_need_model">Un modèle vocal est nécessaire pour la saisie vocale.</string>
-    <string name="no_model_short">Aucun modèle vocal installé. Ouvrez Offline Voice Input pour en ajouter un.</string>
+    <string name="no_model_short">Aucun modèle vocal installé. Ouvrez VoxFlow pour en ajouter un.</string>
     <string name="voice_no_model">Aucun modèle vocal installé pour l\'instant. Touchez ici pour en ajouter un.</string>
     <string name="ime_no_model_hint">Ouvrez l\'application pour en ajouter un</string>
 
@@ -121,7 +121,7 @@
     <string name="section_voice">Saisie vocale</string>
     <string name="voice_status_ready">Prêt. Dans n\'importe quelle app, touchez le micro d\'un clavier pris en charge et votre parole est saisie dans le champ de texte.</string>
     <string name="voice_status_need_mic">L\'accès au microphone est nécessaire pour la saisie vocale.</string>
-    <string name="voice_status_almost">Presque terminé. Quand vous touchez le micro de votre clavier, choisissez « Offline Voice Input » puis « Toujours ». Touchez « Essayer la saisie vocale » ci-dessous pour le configurer maintenant.</string>
+    <string name="voice_status_almost">Presque terminé. Quand vous touchez le micro de votre clavier, choisissez « VoxFlow » puis « Toujours ». Touchez « Essayer la saisie vocale » ci-dessous pour le configurer maintenant.</string>
     <string name="btn_voice_try">Essayer la saisie vocale</string>
     <string name="btn_voice_grant">Autoriser le microphone</string>
     <string name="btn_voice_help">Aide à la configuration</string>
@@ -131,7 +131,7 @@
     <string name="voice_test_failed">Impossible de démarrer la saisie vocale sur cet appareil.</string>
 
     <string name="voice_help_title">Configuration de la saisie vocale</string>
-    <string name="voice_help_body">Comment l\'utiliser\n• Ouvrez n\'importe quelle app et touchez le micro d\'un clavier/d\'une app pris en charge. Un petit panneau apparaît, vous parlez, touchez pour arrêter, et le texte est inséré. (Activez « Arrêt automatique après un silence » dans les paramètres pour qu\'il s\'arrête tout seul.)\n\nQuels claviers ouvrent le panneau vocal\n• Microsoft SwiftKey (non open source) et la recherche vocale des sites web ouvrent le panneau directement.\n• AnySoftKeyboard est la voie open source vers le panneau : sa touche micro l\'ouvre tant qu\'aucun clavier vocal n\'est activé sur votre système.\n\nAutres claviers open source\n• HeliBoard, FlorisBoard, OpenBoard, Fossify Keyboard et Unexpected Keyboard n\'ouvrent pas le panneau : leur touche micro bascule vers le clavier « Offline Voice Input ». Activez-le une fois (voir « Alternative : clavier vocal »), parlez, puis revenez avec sa touche de changement de clavier. FUTO Keyboard embarque sa propre saisie vocale.\n• Gboard n\'utilise que la saisie vocale de Google et ne peut pas du tout utiliser cette app.\n\nSi la saisie vocale de SwiftKey s\'ouvre à la place\n• Paramètres → Saisie riche → désactivez « Saisie vocale multimodale ».\n• Touchez ensuite à nouveau le micro et choisissez « Offline Voice Input ».\n\nSi Android demande quelle app utiliser\n• Choisissez « Offline Voice Input » et touchez « Toujours ».\n\nSi une autre app s\'ouvre toujours\n• Ouvrez Paramètres → Applications → cette app → « Ouvrir par défaut » → Effacer les valeurs par défaut, puis réessayez.</string>
+    <string name="voice_help_body">Comment l\'utiliser\n• Ouvrez n\'importe quelle app et touchez le micro d\'un clavier/d\'une app pris en charge. Un petit panneau apparaît, vous parlez, touchez pour arrêter, et le texte est inséré. (Activez « Arrêt automatique après un silence » dans les paramètres pour qu\'il s\'arrête tout seul.)\n\nQuels claviers ouvrent le panneau vocal\n• Microsoft SwiftKey (non open source) et la recherche vocale des sites web ouvrent le panneau directement.\n• AnySoftKeyboard est la voie open source vers le panneau : sa touche micro l\'ouvre tant qu\'aucun clavier vocal n\'est activé sur votre système.\n\nAutres claviers open source\n• HeliBoard, FlorisBoard, OpenBoard, Fossify Keyboard et Unexpected Keyboard n\'ouvrent pas le panneau : leur touche micro bascule vers le clavier « VoxFlow ». Activez-le une fois (voir « Alternative : clavier vocal »), parlez, puis revenez avec sa touche de changement de clavier. FUTO Keyboard embarque sa propre saisie vocale.\n• Gboard n\'utilise que la saisie vocale de Google et ne peut pas du tout utiliser cette app.\n\nSi la saisie vocale de SwiftKey s\'ouvre à la place\n• Paramètres → Saisie riche → désactivez « Saisie vocale multimodale ».\n• Touchez ensuite à nouveau le micro et choisissez « VoxFlow ».\n\nSi Android demande quelle app utiliser\n• Choisissez « VoxFlow » et touchez « Toujours ».\n\nSi une autre app s\'ouvre toujours\n• Ouvrez Paramètres → Applications → cette app → « Ouvrir par défaut » → Effacer les valeurs par défaut, puis réessayez.</string>
 
     <!-- Voice panel, keyboard, file transcription and live subtitles -->
     <string name="voice_listening">Écoute… (touchez pour arrêter)</string>

@@ -3,7 +3,7 @@
 # signature. (Native methods and their classes are kept by the default rules.)
 # Match on the name only: a changed argument list must not silently drop a
 # callback the native layer still calls.
--keepclassmembers class dev.notune.transcribe.** {
+-keepclassmembers class dev.voxflow.app.** {
     void onStatusUpdate(...);
     void onAudioLevel(...);
     void onAutoStop(...);

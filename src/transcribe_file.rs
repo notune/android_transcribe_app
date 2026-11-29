@@ -52,7 +52,7 @@ fn notify_string(env: &mut JNIEnv, obj: &JObject, method: &str, text: &str) {
 }
 
 #[no_mangle]
-pub unsafe extern "system" fn Java_dev_notune_transcribe_TranscribeFileActivity_initNative(
+pub unsafe extern "system" fn Java_dev_voxflow_app_TranscribeFileActivity_initNative(
     env: JNIEnv,
     _class: JClass,
     activity: JObject,
@@ -89,7 +89,7 @@ pub unsafe extern "system" fn Java_dev_notune_transcribe_TranscribeFileActivity_
 /// Only ends the session if it belongs to `activity`: the previous screen is
 /// often destroyed after the next one was created, and must not cancel it.
 #[no_mangle]
-pub unsafe extern "system" fn Java_dev_notune_transcribe_TranscribeFileActivity_cleanupNative(
+pub unsafe extern "system" fn Java_dev_voxflow_app_TranscribeFileActivity_cleanupNative(
     env: JNIEnv,
     _class: JClass,
     activity: JObject,
@@ -162,7 +162,7 @@ fn transcribe_piece(
 /// Appends decoded samples; transcribes full runs as they become available.
 /// Returns false if decoding should stop (cancelled or failed).
 #[no_mangle]
-pub unsafe extern "system" fn Java_dev_notune_transcribe_TranscribeFileActivity_pushSamples(
+pub unsafe extern "system" fn Java_dev_voxflow_app_TranscribeFileActivity_pushSamples(
     mut env: JNIEnv,
     _class: JClass,
     activity: JObject,
@@ -200,7 +200,7 @@ pub unsafe extern "system" fn Java_dev_notune_transcribe_TranscribeFileActivity_
 
 /// Transcribes the remaining audio and delivers the full text.
 #[no_mangle]
-pub unsafe extern "system" fn Java_dev_notune_transcribe_TranscribeFileActivity_finishSamples(
+pub unsafe extern "system" fn Java_dev_voxflow_app_TranscribeFileActivity_finishSamples(
     mut env: JNIEnv,
     _class: JClass,
     activity: JObject,

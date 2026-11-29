@@ -75,7 +75,7 @@
             android:gravity="center_vertical"
             android:baselineAligned="false">
 
-            <dev.notune.transcribe.WaveformView
+            <dev.voxflow.app.WaveformView
                 android:id="@+id/waveform"
                 android:layout_width="0dp"
                 android:layout_height="40dp"

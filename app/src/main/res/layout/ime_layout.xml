@@ -107,7 +107,7 @@
             android:gravity="center_vertical"
             android:baselineAligned="false">
 
-            <dev.notune.transcribe.WaveformView
+            <dev.voxflow.app.WaveformView
                 android:id="@+id/ime_waveform"
                 android:layout_width="0dp"
                 android:layout_height="40dp"
@@ -280,7 +280,7 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="12sp" />
 
-            <dev.notune.transcribe.ImeSwitch
+            <dev.voxflow.app.ImeSwitch
                 android:id="@+id/ime_style_switch"
                 android:layout_width="38dp"
                 android:layout_height="22dp"

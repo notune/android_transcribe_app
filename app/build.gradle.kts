@@ -11,15 +11,15 @@ val targetAbis = (project.findProperty("targetAbis") as String? ?: "arm64-v8a")
     .split(",").map { it.trim() }.filter { it.isNotEmpty() }
 
 android {
-    namespace = "dev.notune.transcribe"
+    namespace = "dev.voxflow.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "dev.notune.transcribe"
+        applicationId = "dev.voxflow.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 25
-        versionName = "0.3.1"
+        versionCode = 26
+        versionName = "0.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             abiFilters += targetAbis
@@ -55,8 +55,8 @@ android {
         debug {
             // Installs next to the original app; the label and the package
             // also make it clear which keyboard is the test build.
-            applicationIdSuffix = ".postprocess"
-            versionNameSuffix = "-postprocess"
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
         }
         release {
             // R8 drops the unused parts of Material/AppCompat. Native code

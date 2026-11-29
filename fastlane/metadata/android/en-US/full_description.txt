@@ -1,4 +1,4 @@
-Offline Voice Input turns your speech into text entirely on your device. Whether you're writing messages, taking notes or searching, your voice never leaves your phone: the app has no internet permission, no account and no tracking.
+VoxFlow turns your speech into text entirely on your device. Whether you're writing messages, taking notes or searching, your voice never leaves your phone: recognition needs no network, there is no account and no tracking. Optional text processing is off by default and sends only the recognised text to a server you choose.
 
 VOICE TYPING IN ANY APP
 Tap the microphone on a compatible keyboard (such as AnySoftKeyboard or Microsoft SwiftKey) or a website's voice-search button, and your speech is typed straight into the text field. The app registers as your device's speech-to-text provider, so it works with a wide range of keyboards and apps. Keyboards whose mic key switches to a voice keyboard (HeliBoard, FlorisBoard, OpenBoard, …) open the included voice keyboard instead.
@@ -7,7 +7,7 @@ LIVE SUBTITLES
 Real-time, on-device captions for any audio or video playing on your phone: videos, podcasts, meetings and more.
 
 TRANSCRIBE AUDIO FILES
-Share an audio file to Offline Voice Input (or open it with the app) to turn the recording into text.
+Share an audio file to VoxFlow (or open it with the app) to turn the recording into text.
 
 SPEECH MODELS
 F-Droid builds everything from source, so this version comes without a speech model. On first start, the app walks you through adding one in two steps: your browser downloads the recommended model (NVIDIA Parakeet TDT 0.6B v3, 485 MB, 25 European languages), then you import the file. You can also import any other transcribe.cpp GGUF model, for example Whisper for 99 languages or a small English-only Parakeet. The app itself never goes online.
@@ -27,4 +27,4 @@ Note: some keyboards (such as Gboard) only use their own voice typing and can't 
 Speech recognition runs on transcribe.cpp (ggml), wrapped in a Rust core with a native Android interface.
 
 Source code, issues and contributions:
-https://github.com/notune/android_transcribe_app
+https://github.com/kelvmg/VoxFlow

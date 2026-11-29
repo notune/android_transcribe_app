@@ -102,20 +102,20 @@ jobs:
 
     - name: Rename Artifacts
       run: |
-        cp app/build/outputs/apk/standard/release/app-standard-release.apk android_transcribe_app_v${{ env.VERSION_NAME }}.apk
-        cp app/build/outputs/bundle/standardRelease/app-standard-release.aab android_transcribe_app_v${{ env.VERSION_NAME }}.aab
+        cp app/build/outputs/apk/standard/release/app-standard-release.apk VoxFlow_v${{ env.VERSION_NAME }}.apk
+        cp app/build/outputs/bundle/standardRelease/app-standard-release.aab VoxFlow_v${{ env.VERSION_NAME }}.aab
 
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
       with:
         name: app-release-apk-v${{ env.VERSION_NAME }}
-        path: android_transcribe_app_v${{ env.VERSION_NAME }}.apk
+        path: VoxFlow_v${{ env.VERSION_NAME }}.apk
 
     - name: Upload AAB Artifact
       uses: actions/upload-artifact@v4
       with:
         name: app-release-aab-v${{ env.VERSION_NAME }}
-        path: android_transcribe_app_v${{ env.VERSION_NAME }}.aab
+        path: VoxFlow_v${{ env.VERSION_NAME }}.aab
 
     - name: Create Release
       if: startsWith(github.ref, 'refs/tags/')
@@ -125,8 +125,8 @@ jobs:
         # Use the tagged commit's message as the release notes.
         body: ${{ github.event.head_commit.message }}
         files: |
-          android_transcribe_app_v${{ env.VERSION_NAME }}.apk
-          android_transcribe_app_v${{ env.VERSION_NAME }}.aab
+          VoxFlow_v${{ env.VERSION_NAME }}.apk
+          VoxFlow_v${{ env.VERSION_NAME }}.aab
 
   # F-Droid builds the fdroid flavor from source and, if its APK matches this
   # one, publishes ours with our signature (reproducible builds). So this one
@@ -171,8 +171,8 @@ jobs:
         # its own build, so only the signature block may be added.
         $ANDROID_HOME/build-tools/36.0.0/apksigner sign --alignment-preserved true --ks release.keystore \
           --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS \
-          --out android_transcribe_app_v${VERSION_NAME}_fdroid.apk \
-          fdroid-out/dev.notune.transcribe_${VERSION_CODE}.apk
+          --out VoxFlow_v${VERSION_NAME}_fdroid.apk \
+          fdroid-out/dev.voxflow.app_${VERSION_CODE}.apk
         rm release.keystore
 
     - name: Upload F-Droid APK Artifact
@@ -180,11 +180,11 @@ jobs:
       with:
         name: app-fdroid-apk-v${{ env.VERSION_NAME }}
         path: |
-          android_transcribe_app_v${{ env.VERSION_NAME }}_fdroid.apk
-          fdroid-out/dev.notune.transcribe_${{ env.VERSION_CODE }}.apk
+          VoxFlow_v${{ env.VERSION_NAME }}_fdroid.apk
+          fdroid-out/dev.voxflow.app_${{ env.VERSION_CODE }}.apk
 
     - name: Attach to Release
       if: startsWith(github.ref, 'refs/tags/')
       uses: softprops/action-gh-release@v1
       with:
-        files: android_transcribe_app_v${{ env.VERSION_NAME }}_fdroid.apk
+        files: VoxFlow_v${{ env.VERSION_NAME }}_fdroid.apk

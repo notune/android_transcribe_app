@@ -88,7 +88,7 @@
     <string name="models_desc_no_builtin">Importiere ein beliebiges heruntergeladenes transcribe.cpp-GGUF-Modell. Die App bleibt vollständig offline; Downloads laufen über deinen Browser.</string>
     <string name="model_desc_recommended">Empfohlen · Russisch mit Zeichensetzung und Groß-/Kleinschreibung</string>
     <string name="voice_status_need_model">Für die Spracheingabe wird ein Sprachmodell benötigt.</string>
-    <string name="no_model_short">Kein Sprachmodell installiert. Öffne Offline Voice Input, um eines hinzuzufügen.</string>
+    <string name="no_model_short">Kein Sprachmodell installiert. Öffne VoxFlow, um eines hinzuzufügen.</string>
     <string name="voice_no_model">Noch kein Sprachmodell installiert. Tippe hier, um eines hinzuzufügen.</string>
     <string name="ime_no_model_hint">Öffne die App, um eines hinzuzufügen</string>
 
@@ -121,7 +121,7 @@
     <string name="section_voice">Spracheingabe</string>
     <string name="voice_status_ready">Bereit. Tippe in einer beliebigen App auf das Mikrofon einer unterstützten Tastatur, und deine Sprache wird ins Textfeld getippt.</string>
     <string name="voice_status_need_mic">Für die Spracheingabe wird Mikrofonzugriff benötigt.</string>
-    <string name="voice_status_almost">Fast geschafft. Wenn du auf das Mikrofon deiner Tastatur tippst, wähle „Offline Voice Input“ und dann „Immer“. Tippe unten auf „Spracheingabe testen“, um das jetzt einzurichten.</string>
+    <string name="voice_status_almost">Fast geschafft. Wenn du auf das Mikrofon deiner Tastatur tippst, wähle „VoxFlow“ und dann „Immer“. Tippe unten auf „Spracheingabe testen“, um das jetzt einzurichten.</string>
     <string name="btn_voice_try">Spracheingabe testen</string>
     <string name="btn_voice_grant">Mikrofonzugriff erteilen</string>
     <string name="btn_voice_help">Einrichtungshilfe</string>
@@ -131,7 +131,7 @@
     <string name="voice_test_failed">Spracheingabe konnte auf diesem Gerät nicht gestartet werden.</string>
 
     <string name="voice_help_title">Einrichtung der Spracheingabe</string>
-    <string name="voice_help_body">So funktioniert es\n• Öffne eine beliebige App und tippe auf das Mikrofon einer unterstützten Tastatur/App. Ein kleines Panel erscheint, du sprichst, tippst zum Stoppen, und der Text wird eingefügt. (Aktiviere „Auto-Stopp bei Stille“ in den Einstellungen, damit es von selbst stoppt.)\n\nWelche Tastaturen öffnen das Sprach-Panel\n• Microsoft SwiftKey (nicht Open Source) und die Sprachsuche auf Websites öffnen das Panel direkt.\n• AnySoftKeyboard ist der Open-Source-Weg zum Panel: Seine Mikrofontaste öffnet es, solange auf deinem System keine Sprach-Tastatur aktiviert ist.\n\nAndere Open-Source-Tastaturen\n• HeliBoard, FlorisBoard, OpenBoard, Fossify Keyboard und Unexpected Keyboard öffnen das Panel nicht: Ihre Mikrofontaste wechselt stattdessen zur „Offline Voice Input“-Tastatur. Aktiviere sie einmal (siehe „Alternative: Sprach-Tastatur“), sprich dort und kehre über deren Tastaturwechsel-Taste zurück. FUTO Keyboard bringt eine eigene Spracheingabe mit.\n• Gboard nutzt nur Googles eigene Spracheingabe und kann diese App gar nicht verwenden.\n\nFalls SwiftKeys eigene Spracheingabe öffnet\n• Einstellungen → Rich-Eingabe → „Multimodale Spracheingabe“ deaktivieren.\n• Tippe dann erneut auf das Mikrofon und wähle „Offline Voice Input“.\n\nFalls Android fragt, welche App verwendet werden soll\n• Wähle „Offline Voice Input“ und tippe auf „Immer“.\n\nFalls immer eine andere App öffnet\n• Öffne Einstellungen → Apps → diese App → „Standardmäßig öffnen“ → Standardeinstellungen löschen, und versuche es erneut.</string>
+    <string name="voice_help_body">So funktioniert es\n• Öffne eine beliebige App und tippe auf das Mikrofon einer unterstützten Tastatur/App. Ein kleines Panel erscheint, du sprichst, tippst zum Stoppen, und der Text wird eingefügt. (Aktiviere „Auto-Stopp bei Stille“ in den Einstellungen, damit es von selbst stoppt.)\n\nWelche Tastaturen öffnen das Sprach-Panel\n• Microsoft SwiftKey (nicht Open Source) und die Sprachsuche auf Websites öffnen das Panel direkt.\n• AnySoftKeyboard ist der Open-Source-Weg zum Panel: Seine Mikrofontaste öffnet es, solange auf deinem System keine Sprach-Tastatur aktiviert ist.\n\nAndere Open-Source-Tastaturen\n• HeliBoard, FlorisBoard, OpenBoard, Fossify Keyboard und Unexpected Keyboard öffnen das Panel nicht: Ihre Mikrofontaste wechselt stattdessen zur „VoxFlow“-Tastatur. Aktiviere sie einmal (siehe „Alternative: Sprach-Tastatur“), sprich dort und kehre über deren Tastaturwechsel-Taste zurück. FUTO Keyboard bringt eine eigene Spracheingabe mit.\n• Gboard nutzt nur Googles eigene Spracheingabe und kann diese App gar nicht verwenden.\n\nFalls SwiftKeys eigene Spracheingabe öffnet\n• Einstellungen → Rich-Eingabe → „Multimodale Spracheingabe“ deaktivieren.\n• Tippe dann erneut auf das Mikrofon und wähle „VoxFlow“.\n\nFalls Android fragt, welche App verwendet werden soll\n• Wähle „VoxFlow“ und tippe auf „Immer“.\n\nFalls immer eine andere App öffnet\n• Öffne Einstellungen → Apps → diese App → „Standardmäßig öffnen“ → Standardeinstellungen löschen, und versuche es erneut.</string>
 
     <!-- Voice panel, keyboard, file transcription and live subtitles -->
     <string name="voice_listening">Ich höre zu… (zum Beenden tippen)</string>

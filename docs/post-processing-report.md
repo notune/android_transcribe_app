@@ -218,7 +218,7 @@ JVM-тестами. 6-8 требуют проверки на устройств�
 | JVM-тесты `:app:testFdroidDebugUnitTest` | 43 из 43, ошибок нет |
 | Сборка `:app:assembleStandardDebug` | успешно |
 | Содержимое APK | GigaAM Q6_K, инструкция и native-библиотеки на месте |
-| Пакет и версия APK | `dev.notune.transcribe.postprocess`, `0.2.3-postprocess`, versionCode 23 |
+| Пакет и версия APK | `dev.voxflow.app.postprocess`, `0.2.3-postprocess`, versionCode 23 |
 | GigaAM на хосте | русская фраза распознана с пунктуацией, регистром и числом |
 | Android lint | 7 ошибок и 58 предупреждений, все в существующих файлах; в новых классах замечаний нет |
 | Список моделей на loopback | `GET /v1/models`, ключ, 404, тайм-аут, мусор в ответе |
@@ -342,7 +342,7 @@ Product Brief требует при невозможности проверки 
 
 - Файл: `app/build/outputs/apk/standard/debug/app-standard-debug.apk`
 - Размер: около 232 МБ, из них 228 МБ модель GigaAM.
-- Package: `dev.notune.transcribe.postprocess`, поэтому сборка ставится рядом
+- Package: `dev.voxflow.app.postprocess`, поэтому сборка ставится рядом
   с обычным приложением.
 - Подпись: debug.
 - SHA-256:
@@ -356,7 +356,7 @@ Product Brief требует при невозможности проверки 
 
 Коротко:
 
-1. Установить APK, включить клавиатуру «Offline Voice Input (тест)».
+1. Установить APK, включить клавиатуру «VoxFlow (тест)».
 2. Заполнить адрес, модель и ключ, нажать «Проверить связь».
 3. Проверить обычную диктовку, очистку, авиарежим, отмену, смену поля,
    новую диктовку, междометия и примеры из фикстур.

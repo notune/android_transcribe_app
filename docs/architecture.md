@@ -1,4 +1,4 @@
-# Архитектура Offline Voice Input с постобработкой
+# Архитектура VoxFlow с постобработкой
 
 Документ описывает два состояния: исходную версию v0.2.3 и рабочую ветку
 `feature/handy-post-processing`. Схемы нужны, чтобы отделить локальное
@@ -22,7 +22,7 @@ flowchart TB
   end
 
   subgraph Bridge["JNI"]
-    Lib["libandroid_transcribe_app.so"]
+    Lib["libvoxflow.so"]
   end
 
   subgraph Rust["Rust-ядро"]

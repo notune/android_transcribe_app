@@ -45,7 +45,7 @@ JUnit 4.13.2 (EPL 1.0) и `org.json:json:20240303` (Public Domain). В APK он�
 
 - Ключ хранится как AES/GCM 256 шифртекст в приватных `SharedPreferences`,
   ключ шифрования в Keystore, алиас
-  `offline_voice_input_post_processing_key_v1`. IV формирует сам шифр
+  `voxflow_post_processing_key_v1`. IV формирует сам шифр
   Keystore, его длина и значение лежат рядом с шифртекстом.
 - При нечитаемом шифртексте (сброс блокировки, восстановление из копии)
   запись удаляется, пользователь вводит ключ заново.

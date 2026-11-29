@@ -8,7 +8,7 @@ use crate::voice_session::{self, VoiceSessionState};
 static IME_STATE: Lazy<Mutex<Option<VoiceSessionState>>> = Lazy::new(|| Mutex::new(None));
 
 #[no_mangle]
-pub unsafe extern "system" fn Java_dev_notune_transcribe_RustInputMethodService_initNative(
+pub unsafe extern "system" fn Java_dev_voxflow_app_RustInputMethodService_initNative(
     env: JNIEnv,
     _class: JClass,
     service: JObject,
@@ -19,7 +19,7 @@ pub unsafe extern "system" fn Java_dev_notune_transcribe_RustInputMethodService_
 
 /// Only clears the session if it belongs to `service` (see recognize.rs).
 #[no_mangle]
-pub unsafe extern "system" fn Java_dev_notune_transcribe_RustInputMethodService_cleanupNative(
+pub unsafe extern "system" fn Java_dev_voxflow_app_RustInputMethodService_cleanupNative(
     env: JNIEnv,
     _class: JClass,
     service: JObject,
@@ -34,7 +34,7 @@ pub unsafe extern "system" fn Java_dev_notune_transcribe_RustInputMethodService_
 }
 
 #[no_mangle]
-pub unsafe extern "system" fn Java_dev_notune_transcribe_RustInputMethodService_startRecording(
+pub unsafe extern "system" fn Java_dev_voxflow_app_RustInputMethodService_startRecording(
     env: JNIEnv,
     _class: JClass,
     capture_id: jni::sys::jint,
@@ -47,7 +47,7 @@ pub unsafe extern "system" fn Java_dev_notune_transcribe_RustInputMethodService_
 }
 
 #[no_mangle]
-pub unsafe extern "system" fn Java_dev_notune_transcribe_RustInputMethodService_stopRecording(
+pub unsafe extern "system" fn Java_dev_voxflow_app_RustInputMethodService_stopRecording(
     env: JNIEnv,
     _class: JClass,
 ) {
@@ -58,7 +58,7 @@ pub unsafe extern "system" fn Java_dev_notune_transcribe_RustInputMethodService_
 }
 
 #[no_mangle]
-pub unsafe extern "system" fn Java_dev_notune_transcribe_RustInputMethodService_cancelRecording(
+pub unsafe extern "system" fn Java_dev_voxflow_app_RustInputMethodService_cancelRecording(
     env: JNIEnv,
     _class: JClass,
 ) {
