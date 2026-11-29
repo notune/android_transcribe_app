@@ -21,6 +21,7 @@ local.properties
 
 # Keystore (sensitive)
 release.keystore
+release.keystore.base64
 
 # Rust build output
 /target/
