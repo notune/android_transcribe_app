@@ -138,6 +138,8 @@
     <string name="voice_no_speech">Речь не распознана</string>
     <string name="voice_processing">Обработка…</string>
     <string name="voice_need_mic">Нужно разрешение на микрофон.\nВыдайте его в приложении.</string>
+    <string name="voice_insert_raw">Вставить без обработки</string>
+    <string name="voice_retry_record">Повторить запись</string>
     <string name="ime_tap_to_record">Нажмите для записи</string>
     <string name="ime_tap_to_stop">Нажмите, чтобы остановить</string>
     <string name="ime_listening">Слушаю…</string>

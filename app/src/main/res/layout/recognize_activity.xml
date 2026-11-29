@@ -1,79 +1,131 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Compact voice-input panel anchored to the bottom of a transparent window.
      The calling app stays visible behind it (the activity is translucent), so
-     the target text field keeps its state while the user speaks. Tapping
-     anywhere stops & inserts; the X discards. -->
+     the target text field keeps its state while the user speaks. The panel
+     mirrors the keyboard: status row, live wave, one round action button and
+     an optional fallback row. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
-    android:clickable="true"
     android:focusable="true">
 
     <LinearLayout
+        android:id="@+id/panel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:layout_margin="16dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
+        android:orientation="vertical"
         android:background="@drawable/bg_voice_panel"
         android:elevation="8dp"
-        android:paddingStart="12dp"
-        android:paddingEnd="4dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="10dp">
+        android:paddingStart="14dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="8dp">
 
-        <!-- Mic with level glow -->
-        <FrameLayout
-            android:layout_width="64dp"
-            android:layout_height="64dp">
-
-            <dev.notune.transcribe.MicLevelView
-                android:id="@+id/mic_level"
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:layout_gravity="center" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:baselineAligned="false">
 
             <View
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:layout_gravity="center"
-                android:background="@drawable/bg_record_circle" />
+                android:id="@+id/status_dot"
+                android:layout_width="7dp"
+                android:layout_height="7dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_ime_record"
+                android:backgroundTint="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:id="@+id/txt_status"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="@string/voice_listening"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
             <ImageView
-                android:id="@+id/mic_icon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_mic"
-                android:contentDescription="@string/section_ime"
-                app:tint="?attr/colorOnPrimaryContainer" />
-        </FrameLayout>
+                android:id="@+id/btn_close"
+                android:layout_width="40dp"
+                android:layout_height="34dp"
+                android:padding="8dp"
+                android:src="@drawable/ic_close"
+                android:scaleType="fitCenter"
+                android:tint="?attr/colorOnSurfaceVariant"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="@string/ime_cancel" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="5dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:baselineAligned="false">
+
+            <dev.notune.transcribe.WaveformView
+                android:id="@+id/waveform"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1" />
+
+            <FrameLayout
+                android:id="@+id/record_container"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_ime_record"
+                android:backgroundTint="?attr/colorPrimary"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="@string/ime_tap_to_stop">
+
+                <ImageView
+                    android:id="@+id/record_icon"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_stop"
+                    android:scaleType="fitCenter"
+                    android:tint="?attr/colorOnPrimary" />
+
+                <ProgressBar
+                    android:id="@+id/record_progress"
+                    style="?android:attr/progressBarStyleSmall"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:indeterminate="true"
+                    android:indeterminateTint="@android:color/white"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
 
         <TextView
-            android:id="@+id/txt_status"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="12dp"
-            android:layout_marginEnd="8dp"
-            android:text="@string/voice_listening"
-            android:textColor="?attr/colorOnSurface"
-            android:textAppearance="?attr/textAppearanceTitleSmall" />
-
-        <!-- Close (discard) -->
-        <ImageButton
-            android:id="@+id/btn_close"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:id="@+id/btn_insert_raw"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:text="@string/voice_insert_raw"
+            android:textColor="?attr/colorPrimary"
+            android:textSize="13sp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/action_close"
-            android:src="@drawable/ic_close"
-            app:tint="?attr/colorOnSurfaceVariant" />
-
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone" />
     </LinearLayout>
 
 </FrameLayout>

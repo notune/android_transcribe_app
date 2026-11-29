@@ -144,6 +144,8 @@
     <string name="voice_no_speech">No speech recognized</string>
     <string name="voice_processing">Processing…</string>
     <string name="voice_need_mic">Microphone permission required.\nGrant it in the main app.</string>
+    <string name="voice_insert_raw">Insert without processing</string>
+    <string name="voice_retry_record">Record again</string>
     <string name="ime_tap_to_record">Tap to record</string>
     <string name="ime_tap_to_stop">Tap to stop</string>
     <string name="ime_listening">Listening…</string>
