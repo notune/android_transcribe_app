@@ -529,6 +529,7 @@ public class BubbleService extends AccessibilityService {
                     out);
             if (focusedEditable.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) {
                 Toast.makeText(this, "Inserted", Toast.LENGTH_SHORT).show();
+                scheduleGlueCheck(focusedEditable, text);
                 return;
             }
             // Fallback: clipboard + paste (shows the system toast, but always works)
@@ -546,6 +547,44 @@ public class BubbleService extends AccessibilityService {
         } catch (Throwable t) {
             error("Insert failed: " + t.getMessage());
         }
+    }
+
+    /** Post-insert safety net (generic, all apps): 300 ms after insertion,
+     *  re-read the field. If the dictation text appears glued to a leftover
+     *  placeholder fragment the app re-rendered late ("...dictation.Message",
+     *  "Message...dictation"), remove the glue. Conditions, ALL required:
+     *  user hasn't typed since focus, the field content is exactly
+     *  glue+dictated or dictated+glue where glue is a short single-line
+     *  fragment NOT present before the dictation started. Multi-line or
+     *  long content is never touched. */
+    private void scheduleGlueCheck(final AccessibilityNodeInfo node, final String dictated) {
+        final String fieldAtInsert; {
+            CharSequence cs = node.getText();
+            fieldAtInsert = cs == null ? "" : cs.toString();
+        }
+        handler.postDelayed(() -> {
+            try {
+                if (userTypedSinceFocus) return; // user edited — untouchable
+                AccessibilityNodeInfo fresh = findFocusedEditable(getRootInActiveWindow());
+                if (fresh == null) return;
+                CharSequence cs = fresh.getText();
+                if (cs == null) return;
+                String nowStr = cs.toString();
+                if (!nowStr.contains(dictated)) return;
+                String glued = nowStr.replaceFirst(java.util.regex.Pattern
+                        .quote(dictated), "");
+                // glue must be a short single-line fragment
+                if (glued.isEmpty() || glued.length() >= 40 || glued.contains("\n")) return;
+                // glue must NOT have existed in the field before dictation
+                if (!dictated.isEmpty() && fieldAtInsert.contains(glued)) return;
+                String cleaned = nowStr.replace(glued, "");
+                Bundle args = new Bundle();
+                args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,
+                        cleaned);
+                fresh.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args);
+            } catch (Throwable ignored) {
+            }
+        }, 300);
     }
 
     // ---- Native ----
