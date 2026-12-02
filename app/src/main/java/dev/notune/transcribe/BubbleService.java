@@ -558,29 +558,49 @@ public class BubbleService extends AccessibilityService {
      *  fragment NOT present before the dictation started. Multi-line or
      *  long content is never touched. */
     private void scheduleGlueCheck(final AccessibilityNodeInfo node, final String dictated) {
-        final String fieldAtInsert; {
-            CharSequence cs = node.getText();
-            fieldAtInsert = cs == null ? "" : cs.toString();
-        }
+        final String beforeFocus = focusSnapshot; // what the field had at focus
         handler.postDelayed(() -> {
             try {
-                if (userTypedSinceFocus) return; // user edited — untouchable
                 AccessibilityNodeInfo fresh = findFocusedEditable(getRootInActiveWindow());
                 if (fresh == null) return;
                 CharSequence cs = fresh.getText();
                 if (cs == null) return;
                 String nowStr = cs.toString();
-                if (!nowStr.contains(dictated)) return;
-                String glued = nowStr.replaceFirst(java.util.regex.Pattern
-                        .quote(dictated), "");
-                // glue must be a short single-line fragment
-                if (glued.isEmpty() || glued.length() >= 40 || glued.contains("\n")) return;
-                // glue must NOT have existed in the field before dictation
-                if (!dictated.isEmpty() && fieldAtInsert.contains(glued)) return;
-                String cleaned = nowStr.replace(glued, "");
+                int idx = nowStr.indexOf(dictated);
+                if (idx < 0) return;
+                String prefix = nowStr.substring(0, idx);
+                String suffix = nowStr.substring(idx + dictated.length());
+                CharSequence hintCs = fresh.getHintText();
+                String hint = hintCs == null ? "" : hintCs.toString();
+                boolean changed = false;
+                // Remove a glued fragment only if it is NOT user data:
+                // either it IS the exposed hint (definitional placeholder),
+                // or nothing was typed since focus and it wasn't in the field
+                // at focus (late app-rendered placeholder).
+                if (!prefix.isEmpty() && prefix.length() < 40 && !prefix.contains("\n")
+                        && prefix.equals(hint) == false) {
+                    if (!beforeFocus.contains(prefix) && !userTypedSinceFocus) {
+                        nowStr = nowStr.substring(prefix.length());
+                        changed = true;
+                    }
+                } else if (!prefix.isEmpty() && prefix.equals(hint)) {
+                    nowStr = nowStr.substring(prefix.length());
+                    changed = true;
+                }
+                if (!suffix.isEmpty() && suffix.length() < 40 && !suffix.contains("\n")
+                        && suffix.equals(hint) == false) {
+                    if (!beforeFocus.contains(suffix) && !userTypedSinceFocus) {
+                        nowStr = nowStr.substring(0, nowStr.length() - suffix.length());
+                        changed = true;
+                    }
+                } else if (!suffix.isEmpty() && suffix.equals(hint)) {
+                    nowStr = nowStr.substring(0, nowStr.length() - suffix.length());
+                    changed = true;
+                }
+                if (!changed || nowStr.equals(cs.toString())) return;
                 Bundle args = new Bundle();
                 args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,
-                        cleaned);
+                        nowStr);
                 fresh.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args);
             } catch (Throwable ignored) {
             }
