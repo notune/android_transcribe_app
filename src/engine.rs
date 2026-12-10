@@ -363,6 +363,34 @@ pub fn transcribe_speech(engine: &Arc<Mutex<Engine>>, samples: Vec<f32>) -> Resu
     transcribe_shared(engine, samples)
 }
 
+/// Opens a streaming run and hands it to `f`, holding the engine meanwhile.
+pub fn stream_shared<R>(
+    engine: &Arc<Mutex<Engine>>,
+    f: impl FnOnce(&mut transcribe_cpp::Stream<'_>) -> R,
+) -> Result<R, String> {
+    let _turn = InteractiveTurn::begin();
+    let mut guard = engine.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let opts = transcribe_cpp::RunOptions {
+        language: guard.language.clone(),
+        task: guard.task,
+        ..Default::default()
+    };
+    let mut stream = guard.session.stream(&opts, &Default::default()).map_err(|e| e.to_string())?;
+    Ok(f(&mut stream))
+}
+
+/// True if the engine is loaded, current and can stream. A busy engine
+/// (e.g. a live-subtitle run) counts as no.
+pub fn streaming_available() -> bool {
+    is_current()
+        && get_engine()
+            .and_then(|e| {
+                let g = e.try_lock().ok()?;
+                g.session.model().capabilities().ok().map(|c| c.supports_streaming)
+            })
+            .unwrap_or(false)
+}
+
 /// Transcribes live subtitles: waits while voice input needs the engine.
 pub fn transcribe_background(
     engine: &Arc<Mutex<Engine>>,
