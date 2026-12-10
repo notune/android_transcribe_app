@@ -82,6 +82,16 @@ public class RustInputMethodService extends InputMethodService {
     // process audio. Flushed from onStartInputView once a field is focused
     // again so the text is never lost.
     private String pendingCommitText = null;
+    // Live dictation: partial text from a streaming model is shown as
+    // composing text until the final text replaces it. composingPrefix is
+    // the separator decided before the partial text hid the previous char.
+    private boolean composingActive = false;
+    private String composingPrefix = "";
+    // An edit or cursor move by the user during live dictation keeps the
+    // shown text as plain text. frozenText is that part of the live text;
+    // later partials and the final text only add what comes after it.
+    private String frozenText = "";
+    private String liveShown = "";
 
     @Override
     public void onCreate() {
@@ -198,6 +208,7 @@ public class RustInputMethodService extends InputMethodService {
             spaceButton.setOnClickListener(v -> insertSpace());
 
             enterButton.setOnClickListener(v -> {
+                keepLive();
                 InputConnection ic = getCurrentInputConnection();
                 if (ic != null) {
                     android.view.inputmethod.EditorInfo editorInfo = getCurrentInputEditorInfo();
@@ -266,6 +277,7 @@ public class RustInputMethodService extends InputMethodService {
     }
 
     private void deleteBackward() {
+        keepLive();
         InputConnection ic = getCurrentInputConnection();
         if (ic != null) {
             ic.sendKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DEL));
@@ -274,6 +286,7 @@ public class RustInputMethodService extends InputMethodService {
     }
 
     private void insertSpace() {
+        keepLive();
         InputConnection ic = getCurrentInputConnection();
         if (ic != null) {
             ic.commitText(" ", 1);
@@ -403,6 +416,9 @@ public class RustInputMethodService extends InputMethodService {
     @Override
     public void onStartInput(EditorInfo attribute, boolean restarting) {
         super.onStartInput(attribute, restarting);
+        // A restart (e.g. a chat app clearing its field on send) drops the
+        // live text without onFinishInput.
+        keepLive();
         inputActive = isTextEditor(attribute);
     }
 
@@ -440,7 +456,21 @@ public class RustInputMethodService extends InputMethodService {
     }
 
     @Override
+    public void onUpdateSelection(int oldSelStart, int oldSelEnd, int newSelStart,
+            int newSelEnd, int candidatesStart, int candidatesEnd) {
+        super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd,
+                candidatesStart, candidatesEnd);
+        // Our own partial text keeps the cursor at its end; anything else is
+        // the user editing the field or the editor ending the live text itself
+        // (e.g. a chat app sent and cleared it).
+        if (candidatesEnd == -1 || newSelStart != candidatesEnd || newSelEnd != candidatesEnd) {
+            keepLive();
+        }
+    }
+
+    @Override
     public void onFinishInput() {
+        keepLive();
         super.onFinishInput();
         inputActive = false;
     }
@@ -506,7 +536,9 @@ public class RustInputMethodService extends InputMethodService {
             }
             if (status != null && status.startsWith("Error")) {
                 releaseAudioFocus();
+                clearComposing();
             }
+            if ("Canceled".equals(status)) clearComposing();
         });
     }
 
@@ -550,11 +582,58 @@ public class RustInputMethodService extends InputMethodService {
         }
     }
 
-    // Called from Rust
-    public void onTextTranscribed(String text) {
+    // Called from Rust (streaming models only): the text recognized so far.
+    public void onPartialText(String partial) {
         mainHandler.post(() -> {
+            // A partial posted just before a stop or cancel may run after it.
+            if (!isRecording) return;
+            InputConnection ic = getCurrentInputConnection();
+            if (!inputActive || ic == null) return;
+            String text = afterFrozen(partial);
+            if (!composingActive) {
+                if (text.isEmpty()) return;
+                composingPrefix = separatorBefore(ic);
+                composingActive = true;
+            }
+            liveShown = partial;
+            ic.setComposingText(composingPrefix + text, 1);
+        });
+    }
+
+    /** The part of the live text after frozenText. */
+    private String afterFrozen(String text) {
+        return text.substring(Math.min(frozenText.length(), text.length())).trim();
+    }
+
+    /** Counts all live text shown so far as inserted, wherever it went. */
+    private void keepLive() {
+        if (!composingActive) return;
+        composingActive = false;
+        InputConnection ic = getCurrentInputConnection();
+        if (ic != null) ic.finishComposingText();
+        frozenText = liveShown;
+    }
+
+    /** Removes live partial text that won't be committed (cancel, error). */
+    private void clearComposing() {
+        frozenText = "";
+        if (!composingActive) return;
+        composingActive = false;
+        InputConnection ic = getCurrentInputConnection();
+        if (ic != null) {
+            ic.commitText("", 1);
+        }
+    }
+
+    // Called from Rust
+    public void onTextTranscribed(String result) {
+        mainHandler.post(() -> {
+            // After a freeze, only what follows the frozen text is new.
+            String text = result == null || frozenText.isEmpty() ? result : afterFrozen(result.trim());
+            frozenText = "";
             if (text == null || text.trim().isEmpty()) {
                 // Nothing recognized — don't insert a stray space.
+                clearComposing();
                 updateRecordButtonUI(false);
                 if (statusView != null) statusView.setText(R.string.voice_no_speech);
                 releaseAudioFocus();
@@ -590,11 +669,9 @@ public class RustInputMethodService extends InputMethodService {
     private void commitTranscribedText(InputConnection ic, String committed) {
         // Keep the dictation apart from a word right before the cursor
         // ("hello wor" + "Weather" must not become "hello worWeather").
-        CharSequence before = ic.getTextBeforeCursor(1, 0);
-        if (before != null && before.length() > 0
-                && !Character.isWhitespace(before.charAt(before.length() - 1))) {
-            committed = " " + committed;
-        }
+        // While composing, the char before the cursor is our partial text.
+        committed = (composingActive ? composingPrefix : separatorBefore(ic)) + committed;
+        composingActive = false;
         ic.commitText(committed, 1);
 
         if (!pendingSwitchBack && new File(getFilesDir(), "select_transcription").exists()) {
@@ -608,6 +685,12 @@ public class RustInputMethodService extends InputMethodService {
                 }
             }
         }
+    }
+
+    private static String separatorBefore(InputConnection ic) {
+        CharSequence before = ic.getTextBeforeCursor(1, 0);
+        return before != null && before.length() > 0
+                && !Character.isWhitespace(before.charAt(before.length() - 1)) ? " " : "";
     }
 
     // Commits text that finished transcribing while no field was focused. Called

@@ -19,6 +19,13 @@ pub struct SendStream(#[allow(dead_code)] pub cpal::Stream);
 unsafe impl Send for SendStream {}
 unsafe impl Sync for SendStream {}
 
+/// Input to the live-dictation worker.
+enum LiveMsg {
+    Audio(Vec<f32>),
+    /// Recording ended; carries the whole recording for the batch fallback.
+    Finish(Vec<f32>),
+}
+
 pub struct VoiceSessionState {
     pub stream: Option<SendStream>,
     pub audio_buffer: Arc<Mutex<Vec<f32>>>,
@@ -28,6 +35,9 @@ pub struct VoiceSessionState {
     /// True while the current recording runs; flipped off on stop/cancel so
     /// the auto-stop monitor (if any) exits.
     pub session_active: Arc<AtomicBool>,
+    /// Live-dictation worker of the current recording, if any. It ends once
+    /// this and the recording's stream are dropped.
+    live: Option<crossbeam_channel::Sender<LiveMsg>>,
 }
 
 fn notify_status(env: &mut JNIEnv, obj: &JObject, msg: &str) {
@@ -43,6 +53,19 @@ fn notify_status(env: &mut JNIEnv, obj: &JObject, msg: &str) {
 
 fn notify_level(env: &mut JNIEnv, obj: &JObject, level: f32) {
     let _ = env.call_method(obj, "onAudioLevel", "(F)V", &[level.into()]);
+}
+
+fn notify_partial(env: &mut JNIEnv, obj: &JObject, text: &str) {
+    if let Ok(jtxt) = env.new_string(text) {
+        let _ = env.call_method(
+            obj,
+            "onPartialText",
+            "(Ljava/lang/String;)V",
+            &[(&jtxt).into()],
+        );
+        // The worker thread stays attached for the whole recording.
+        let _ = env.delete_local_ref(jtxt);
+    }
 }
 
 fn notify_text(env: &mut JNIEnv, obj: &JObject, text: &str) {
@@ -72,6 +95,7 @@ pub fn init_session(env: JNIEnv, target: JObject) -> VoiceSessionState {
         target_ref: target_ref.clone(),
         last_level_sent: Arc::new(Mutex::new(std::time::Instant::now())),
         session_active: Arc::new(AtomicBool::new(false)),
+        live: None,
     };
 
     // Load engine in background
@@ -89,7 +113,15 @@ pub fn init_session(env: JNIEnv, target: JObject) -> VoiceSessionState {
 /// for trailing silence after speech (or a no-speech timeout) and invokes the
 /// Java-side `onAutoStop()` callback, which is expected to stop the recording
 /// the same way a manual tap would.
-pub fn start_recording(mut env: JNIEnv, state: &mut VoiceSessionState, auto_stop: bool) {
+///
+/// With `live_partials` and a streaming model, the text so far is also
+/// reported via the Java-side `onPartialText(String)` callback while recording.
+pub fn start_recording(
+    mut env: JNIEnv,
+    state: &mut VoiceSessionState,
+    auto_stop: bool,
+    live_partials: bool,
+) {
     let host = cpal::default_host();
     let device = match host.default_input_device() {
         Some(d) => d,
@@ -117,6 +149,13 @@ pub fn start_recording(mut env: JNIEnv, state: &mut VoiceSessionState, auto_stop
     let session_active = Arc::new(AtomicBool::new(true));
     state.session_active = session_active.clone();
 
+    let live_tx = if live_partials && engine::streaming_available() {
+        Some(spawn_live_worker(state))
+    } else {
+        None
+    };
+    state.live = live_tx.clone();
+
     let endpoint = if auto_stop {
         Some(Arc::new(Mutex::new(Endpointer::new())))
     } else {
@@ -132,6 +171,9 @@ pub fn start_recording(mut env: JNIEnv, state: &mut VoiceSessionState, auto_stop
         &config,
         move |data: &[f32], _: &_| {
             buffer_clone.lock().unwrap().extend_from_slice(data);
+            if let Some(tx) = &live_tx {
+                let _ = tx.send(LiveMsg::Audio(data.to_vec()));
+            }
 
             // compute RMS
             let mut sum = 0.0f32;
@@ -212,6 +254,7 @@ pub fn start_recording(mut env: JNIEnv, state: &mut VoiceSessionState, auto_stop
             }
         }
         Err(e) => {
+            state.live = None;
             notify_status(
                 &mut env,
                 state.target_ref.as_obj(),
@@ -230,6 +273,7 @@ pub fn stop_recording(mut env: JNIEnv, state: &mut VoiceSessionState) {
 
     // Guard against empty buffer (mic permission denied, instant stop, etc.)
     if buffer.is_empty() {
+        state.live = None;
         notify_status(
             &mut env,
             state.target_ref.as_obj(),
@@ -242,6 +286,12 @@ pub fn stop_recording(mut env: JNIEnv, state: &mut VoiceSessionState) {
     let target_ref = state.target_ref.clone();
 
     notify_status(&mut env, target_ref.as_obj(), "Transcribing...");
+
+    // The live worker reports the final text itself.
+    if let Some(tx) = state.live.take() {
+        let _ = tx.send(LiveMsg::Finish(buffer));
+        return;
+    }
 
     std::thread::spawn(move || {
         let mut env = match jvm.attach_current_thread() {
@@ -275,8 +325,98 @@ pub fn stop_recording(mut env: JNIEnv, state: &mut VoiceSessionState) {
 }
 
 pub fn cancel_recording(mut env: JNIEnv, state: &mut VoiceSessionState) {
+    state.live = None;
     state.session_active.store(false, Ordering::SeqCst);
     state.stream = None;
     state.audio_buffer.lock().unwrap().clear();
     notify_status(&mut env, state.target_ref.as_obj(), "Canceled");
+}
+
+/// Starts the live-dictation worker for one recording. It feeds the audio to
+/// a stream and reports the text so far whenever it changes. If streaming
+/// fails, the recording is transcribed in one pass once it ends instead.
+fn spawn_live_worker(state: &VoiceSessionState) -> crossbeam_channel::Sender<LiveMsg> {
+    let (tx, rx) = crossbeam_channel::unbounded::<LiveMsg>();
+    let jvm = state.jvm.clone();
+    let target_ref = state.target_ref.clone();
+    std::thread::spawn(move || {
+        let mut env = match jvm.attach_current_thread() {
+            Ok(e) => e,
+            Err(_) => return,
+        };
+        let obj = target_ref.as_obj();
+        let Some(eng) = engine::get_engine() else {
+            return;
+        };
+
+        // The whole recording once it ended, for the one-pass fallback.
+        let mut all = None;
+        let streamed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            engine::stream_shared(&eng, |stream| {
+                let mut pending: Vec<f32> = Vec::new();
+                while all.is_none() {
+                    // Take everything queued so a slow feed catches up at once.
+                    // A closed channel means the recording was canceled.
+                    for msg in std::iter::once(rx.recv().ok()?).chain(rx.try_iter()) {
+                        match msg {
+                            LiveMsg::Audio(a) => pending.extend_from_slice(&a),
+                            LiveMsg::Finish(a) => all = Some(a),
+                        }
+                    }
+                    if pending.is_empty() {
+                        continue;
+                    }
+                    let update = stream
+                        .feed(&pending)
+                        .map_err(|e| {
+                            log::warn!("stream feed failed ({}); transcribing in one pass", e)
+                        })
+                        .ok()?;
+                    pending.clear();
+                    if update.committed_changed || update.tentative_changed {
+                        notify_partial(&mut env, obj, stream.text().display().trim());
+                    }
+                }
+                stream
+                    .finalize()
+                    .map_err(|e| {
+                        log::warn!("stream finalize failed ({}); transcribing in one pass", e)
+                    })
+                    .ok()?;
+                Some(stream.text().display().trim().to_string())
+            })
+        }))
+        .unwrap_or_else(|_| Err("stream panicked".to_string()))
+        .unwrap_or_else(|e| {
+            log::warn!("could not stream ({}); transcribing in one pass", e);
+            None
+        });
+
+        let res = match streamed {
+            Some(text) => Ok(text),
+            None => {
+                // Wait for the recording to end, then transcribe it in one pass.
+                let all = match all {
+                    Some(all) => all,
+                    None => loop {
+                        match rx.recv() {
+                            Ok(LiveMsg::Audio(_)) => continue,
+                            Ok(LiveMsg::Finish(all)) => break all,
+                            Err(_) => return,
+                        }
+                    },
+                };
+                engine::transcribe_speech(&eng, all)
+            }
+        };
+        match res {
+            Ok(text) => {
+                notify_status(&mut env, obj, "Ready");
+                notify_text(&mut env, obj, &text);
+            }
+            Err(e) => notify_status(&mut env, obj, &format!("Error: {}", e)),
+        }
+    });
+
+    tx
 }
