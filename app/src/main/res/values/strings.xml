@@ -67,6 +67,7 @@
     <string name="model_desc_parakeet110m">English only, small and fast</string>
     <string name="model_desc_sensevoice">English, Chinese, Cantonese, Japanese, Korean; fast</string>
     <string name="model_desc_whisper_small">99 languages, compact; translates to English</string>
+    <string name="model_desc_cohere_nano">14 languages incl. Chinese, Japanese, Korean, Vietnamese, Arabic; fast and accurate</string>
     <string name="model_desc_nemotron">40 languages incl. Chinese, Japanese, Korean, Arabic, Hindi; with punctuation</string>
     <string name="model_desc_parakeet_v3_q8">Parakeet TDT 0.6B v3 at higher precision</string>
     <string name="model_desc_whisper_turbo">99 languages, most accurate in this list; can\'t translate</string>

@@ -86,6 +86,8 @@ public class ModelsActivity extends AppCompatActivity {
                     "https://huggingface.co/handy-computer/SenseVoiceSmall-gguf/resolve/main/SenseVoiceSmall-Q8_0.gguf"),
             new ModelLink("Whisper Small", R.string.model_desc_whisper_small, "257 MB",
                     "https://huggingface.co/handy-computer/whisper-small-gguf/resolve/main/whisper-small-Q8_0.gguf"),
+            new ModelLink("Cohere Transcribe 2 Nano", R.string.model_desc_cohere_nano, "335 MB",
+                    "https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/main/cohere-transcribe-2.0-nano-Q4_K_M.gguf"),
             new ModelLink("Nemotron 3.5 Streaming 0.6B", R.string.model_desc_nemotron, "473 MB",
                     "https://huggingface.co/handy-computer/nemotron-3.5-asr-streaming-0.6b-gguf/resolve/main/nemotron-3.5-asr-streaming-0.6b-Q4_K_M.gguf"),
             new ModelLink("Parakeet TDT 0.6B v3 Q8", R.string.model_desc_parakeet_v3_q8, "740 MB",
@@ -159,7 +161,7 @@ public class ModelsActivity extends AppCompatActivity {
             "et-EE", "fi-FI", "fr-FR", "de-DE", "el-GR", "hu-HU", "it-IT",
             "lv-LV", "lt-LT", "mt-MT", "pl-PL", "pt-PT", "pt-BR", "ro-RO",
             "ru-RU", "sk-SK", "sl-SI", "es-ES", "sv-SE", "uk-UA",
-            "ar-SA", "zh-CN", "hi-IN", "ja-JP", "ko-KR", "tr-TR",
+            "ar-SA", "zh-CN", "hi-IN", "ja-JP", "ko-KR", "tr-TR", "vi-VN",
     };
 
     private void setupLanguageSpinner() {
