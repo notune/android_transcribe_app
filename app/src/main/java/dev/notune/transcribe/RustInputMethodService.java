@@ -314,8 +314,8 @@ public class RustInputMethodService extends InputMethodService {
                 List<EmojiCatalog.Row> loaded = EmojiCatalog.load(app);
                 emojiRows = loaded;
                 mainHandler.post(() -> emojiAdapter.setRows(loaded));
-            } catch (IOException e) {
-                Log.e(TAG, "Could not read the emoji list", e);
+            } catch (IOException | RuntimeException e) {
+                Log.e(TAG, "Could not load the emoji list", e);
             }
         });
     }
@@ -391,7 +391,11 @@ public class RustInputMethodService extends InputMethodService {
     // recording so the panel never hides an active capture.
     private void toggleEmojiPanel() {
         if (isRecording) return;
-        boolean show = emojiPanel.getVisibility() != View.VISIBLE;
+        setEmojiPanelShown(emojiPanel.getVisibility() != View.VISIBLE);
+    }
+
+    private void setEmojiPanelShown(boolean show) {
+        if (emojiPanel == null || recordContainer == null || emojiButton == null) return;
         emojiPanel.setVisibility(show ? View.VISIBLE : View.GONE);
         recordContainer.setVisibility(show ? View.GONE : View.VISIBLE);
         ((ImageView) emojiButton).setImageTintList(ColorStateList.valueOf(MaterialColors.getColor(
@@ -593,6 +597,13 @@ public class RustInputMethodService extends InputMethodService {
             inputView.setKeepScreenOn(recording);
         }
         tintRecordButton(recording);
+        // The emoji panel is only available while idle: recording always shows
+        // the record area, whichever path started it.
+        if (recording) setEmojiPanelShown(false);
+        if (emojiButton != null) {
+            emojiButton.setEnabled(!recording);
+            emojiButton.setAlpha(recording ? 0.5f : 1.0f);
+        }
         if (recording) {
             statusView.setText(R.string.ime_listening);
             hintView.setText(R.string.ime_tap_to_stop);

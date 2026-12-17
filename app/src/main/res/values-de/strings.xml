@@ -133,6 +133,7 @@
     <string name="ime_space">Leerzeichen</string>
     <string name="ime_enter">Eingabe</string>
     <string name="ime_backspace">Rücktaste</string>
+    <string name="ime_emoji">Emoji</string>
     <string name="action_close">Schließen</string>
     <string name="file_preparing">Wird vorbereitet…</string>
     <string name="file_decoding">Audio wird dekodiert…</string>
