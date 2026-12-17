@@ -276,6 +276,9 @@ public class RustInputMethodService extends InputMethodService {
 
             tintRecordButton(false);
             updateUiState();
+            // A rebuilt view (e.g. theme change) during a background recording
+            // must come up in the recording state, not the idle one.
+            if (isRecording) updateRecordButtonUI(true);
             return view;
         } catch (Exception e) {
             Log.e(TAG, "Error in onCreateInputView", e);
