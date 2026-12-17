@@ -133,6 +133,7 @@
     <string name="ime_space">Espacio</string>
     <string name="ime_enter">Intro</string>
     <string name="ime_backspace">Retroceso</string>
+    <string name="ime_emoji">Emoji</string>
     <string name="action_close">Cerrar</string>
     <string name="file_preparing">Preparando…</string>
     <string name="file_decoding">Decodificando audio…</string>

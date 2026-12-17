@@ -105,6 +105,9 @@ dependencies {
     // Material Components (Material 3 / Material You). Pulls in AppCompat.
     implementation("com.google.android.material:material:1.12.0")
 
+    // Grid list for the emoji panel.
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
+
     // Material/AppCompat transitively pull the legacy kotlin-stdlib-jdk7/jdk8:1.6.21
     // (via kotlinx-coroutines-android), whose classes were folded into
     // kotlin-stdlib in Kotlin 1.8 — causing duplicate-class build failures.

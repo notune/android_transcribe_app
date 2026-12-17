@@ -7,6 +7,9 @@ import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ImageView;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.widget.TextView;
 import android.widget.ProgressBar;
 import android.os.Build;
@@ -21,6 +24,16 @@ import android.view.inputmethod.EditorInfo;
 import android.content.res.ColorStateList;
 import android.view.ContextThemeWrapper;
 import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
+
+import android.view.ViewGroup;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.color.DynamicColors;
 import com.google.android.material.color.MaterialColors;
@@ -47,6 +60,9 @@ public class RustInputMethodService extends InputMethodService {
     private View spaceButton;
     private View enterButton;
     private View switchKeyboardButton;
+    private View emojiButton;
+    private RecyclerView emojiPanel;
+    private EmojiAdapter emojiAdapter;
     private View inputView;
     private MicLevelView micLevelView;
     private View recordCircle;
@@ -136,6 +152,10 @@ public class RustInputMethodService extends InputMethodService {
             spaceButton = view.findViewById(R.id.ime_space);
             enterButton = view.findViewById(R.id.ime_enter);
             switchKeyboardButton = view.findViewById(R.id.ime_switch_keyboard);
+            emojiButton = view.findViewById(R.id.ime_emoji);
+            emojiPanel = view.findViewById(R.id.ime_emoji_panel);
+            buildEmojiPanel(view.getContext());
+            emojiButton.setOnClickListener(v -> toggleEmojiPanel());
 
             switchKeyboardButton.setOnClickListener(v -> {
                 if (isRecording) {
@@ -256,6 +276,9 @@ public class RustInputMethodService extends InputMethodService {
 
             tintRecordButton(false);
             updateUiState();
+            // A rebuilt view (e.g. theme change) during a background recording
+            // must come up in the recording state, not the idle one.
+            if (isRecording) updateRecordButtonUI(true);
             return view;
         } catch (Exception e) {
             Log.e(TAG, "Error in onCreateInputView", e);
@@ -263,6 +286,130 @@ public class RustInputMethodService extends InputMethodService {
             errorView.setText("Error loading keyboard: " + e.getMessage());
             return errorView;
         }
+    }
+
+    private static final int EMOJI_COLUMNS = 8;
+    private static final ExecutorService EMOJI_LOADER = Executors.newSingleThreadExecutor();
+    // Parsed once per process; later keyboard views reuse it.
+    private static volatile List<EmojiCatalog.Row> emojiRows;
+
+    private void buildEmojiPanel(Context ctx) {
+        emojiAdapter = new EmojiAdapter(ctx, this::commitEmoji);
+        GridLayoutManager layout = new GridLayoutManager(ctx, EMOJI_COLUMNS);
+        layout.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+            @Override
+            public int getSpanSize(int position) {
+                return emojiAdapter.getItemViewType(position) == EmojiAdapter.TYPE_HEADER
+                        ? EMOJI_COLUMNS : 1;
+            }
+        });
+        emojiPanel.setLayoutManager(layout);
+        emojiPanel.setAdapter(emojiAdapter);
+
+        List<EmojiCatalog.Row> rows = emojiRows;
+        if (rows != null) {
+            emojiAdapter.setRows(rows);
+            return;
+        }
+        Context app = getApplicationContext();
+        EMOJI_LOADER.execute(() -> {
+            try {
+                List<EmojiCatalog.Row> loaded = EmojiCatalog.load(app);
+                emojiRows = loaded;
+                mainHandler.post(() -> emojiAdapter.setRows(loaded));
+            } catch (IOException | RuntimeException e) {
+                Log.e(TAG, "Could not load the emoji list", e);
+            }
+        });
+    }
+
+    /** Panel rows: category headers span the whole grid, each emoji takes one cell. */
+    private static final class EmojiAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+        static final int TYPE_HEADER = 0;
+        static final int TYPE_EMOJI = 1;
+
+        private final List<EmojiCatalog.Row> rows = new ArrayList<>();
+        private final Consumer<String> onPick;
+        private final float density;
+        private final int cellHeight;
+        private final int rippleRes;
+
+        EmojiAdapter(Context ctx, Consumer<String> onPick) {
+            this.onPick = onPick;
+            this.density = ctx.getResources().getDisplayMetrics().density;
+            this.cellHeight = Math.round(44 * density);
+            TypedValue ripple = new TypedValue();
+            ctx.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
+            this.rippleRes = ripple.resourceId;
+        }
+
+        void setRows(List<EmojiCatalog.Row> newRows) {
+            rows.clear();
+            rows.addAll(newRows);
+            notifyDataSetChanged();
+        }
+
+        @Override
+        public int getItemCount() {
+            return rows.size();
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            return rows.get(position).header ? TYPE_HEADER : TYPE_EMOJI;
+        }
+
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+            TextView view = new TextView(parent.getContext());
+            if (viewType == TYPE_HEADER) {
+                int pad = Math.round(4 * density);
+                view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+                view.setTextColor(MaterialColors.getColor(
+                        view, com.google.android.material.R.attr.colorOnSurfaceVariant));
+                view.setPadding(pad, Math.round(8 * density), pad, pad);
+                view.setLayoutParams(new RecyclerView.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            } else {
+                view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
+                view.setGravity(Gravity.CENTER);
+                view.setBackgroundResource(rippleRes);
+                view.setLayoutParams(new RecyclerView.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, cellHeight));
+            }
+            return new RecyclerView.ViewHolder(view) {
+            };
+        }
+
+        @Override
+        public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+            EmojiCatalog.Row row = rows.get(position);
+            TextView view = (TextView) holder.itemView;
+            view.setText(row.text);
+            view.setOnClickListener(row.header ? null : v -> onPick.accept(row.text));
+        }
+    }
+
+    // Swaps the record area for the emoji panel and back. Ignored while
+    // recording so the panel never hides an active capture.
+    private void toggleEmojiPanel() {
+        if (isRecording) return;
+        setEmojiPanelShown(emojiPanel.getVisibility() != View.VISIBLE);
+    }
+
+    private void setEmojiPanelShown(boolean show) {
+        if (emojiPanel == null || recordContainer == null || emojiButton == null) return;
+        emojiPanel.setVisibility(show ? View.VISIBLE : View.GONE);
+        recordContainer.setVisibility(show ? View.GONE : View.VISIBLE);
+        ((ImageView) emojiButton).setImageTintList(ColorStateList.valueOf(MaterialColors.getColor(
+                emojiButton,
+                show ? com.google.android.material.R.attr.colorPrimary
+                     : com.google.android.material.R.attr.colorOnSurfaceVariant)));
+    }
+
+    private void commitEmoji(String emoji) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic != null) ic.commitText(emoji, 1);
     }
 
     private void deleteBackward() {
@@ -453,6 +600,13 @@ public class RustInputMethodService extends InputMethodService {
             inputView.setKeepScreenOn(recording);
         }
         tintRecordButton(recording);
+        // The emoji panel is only available while idle: recording always shows
+        // the record area, whichever path started it.
+        if (recording) setEmojiPanelShown(false);
+        if (emojiButton != null) {
+            emojiButton.setEnabled(!recording);
+            emojiButton.setAlpha(recording ? 0.5f : 1.0f);
+        }
         if (recording) {
             statusView.setText(R.string.ime_listening);
             hintView.setText(R.string.ime_tap_to_stop);
