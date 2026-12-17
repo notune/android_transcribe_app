@@ -73,6 +73,14 @@
             android:textAppearance="?attr/textAppearanceBodySmall"/>
     </FrameLayout>
 
+    <!-- Emoji panel: replaces the record area while toggled on; rows are filled in code -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/ime_emoji_panel"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:visibility="gone"
+        android:overScrollMode="never"/>
+
     <!-- Bottom key row -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -93,6 +101,19 @@
             android:focusable="true"
             android:layout_marginEnd="8dp"
             android:contentDescription="@string/ime_switch_keyboard"/>
+
+        <ImageView
+            android:id="@+id/ime_emoji"
+            android:layout_width="52dp"
+            android:layout_height="44dp"
+            android:src="@drawable/ic_emoji"
+            android:scaleType="centerInside"
+            android:background="@drawable/bg_ime_key"
+            android:tint="?attr/colorOnSurfaceVariant"
+            android:clickable="true"
+            android:focusable="true"
+            android:layout_marginEnd="8dp"
+            android:contentDescription="@string/ime_emoji"/>
 
         <ImageView
             android:id="@+id/ime_space"
