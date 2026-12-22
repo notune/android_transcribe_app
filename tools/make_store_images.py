@@ -66,12 +66,12 @@ def feature_graphic():
 
 def screenshot(image, caption):
     lines = caption.split("\n")
-    texts = "".join(f'<text x="540" y="{172 + i * 104}" text-anchor="middle">{escape(line)}</text>' for i, line in enumerate(lines))
-    width, top = 774, 370  # the whole phone fits: the buttons are at the bottom
+    texts = "".join(f'<text x="540" y="{150 + i * 100}" text-anchor="middle">{escape(line)}</text>' for i, line in enumerate(lines))
+    width, top = 693, 330  # the whole phone fits: the buttons are at the bottom
     height = width * 2400 / 1080
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1080 2160">'
-            f'<rect width="1080" height="2160" fill="{BACKGROUND}"/>'
-            f'<g font-family="Roboto" font-weight="700" font-size="86" fill="{WHITE}">{texts}</g>'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1080 1920">'
+            f'<rect width="1080" height="1920" fill="{BACKGROUND}"/>'
+            f'<g font-family="Roboto" font-weight="700" font-size="84" fill="{WHITE}">{texts}</g>'
             f'<clipPath id="phone"><rect x="{540 - width / 2}" y="{top}" width="{width}" height="{height}" rx="56"/></clipPath>'
             f'<rect x="{540 - width / 2 - 14}" y="{top - 14}" width="{width + 28}" height="{height + 28}" rx="70" fill="{DARK}"/>'
             f'<image clip-path="url(#phone)" x="{540 - width / 2}" y="{top}" width="{width}" height="{height}" xlink:href="{image.name}"/></svg>')
@@ -97,7 +97,7 @@ def main():
                 with tempfile.NamedTemporaryFile(suffix=".png", dir=ART) as copy:  # rsvg only opens files next to the SVG
                     copy.write(source.read_bytes())
                     copy.flush()
-                    render(screenshot(pathlib.Path(copy.name), caption), STORE / language / "images/phoneScreenshots" / f"{i}.png", 1080, 2160, env)
+                    render(screenshot(pathlib.Path(copy.name), caption), STORE / language / "images/phoneScreenshots" / f"{i}.png", 1080, 1920, env)  # Google Play recommends 9:16
 
 
 if __name__ == "__main__":

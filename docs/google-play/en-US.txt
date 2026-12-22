@@ -1,0 +1,30 @@
+Speak instead of typing, in any app. Everything happens on your phone: this app does not even have permission to use the internet.
+
+VOICE INPUT EVERYWHERE
+• Tap the microphone in an app or on a website, speak, and the text is there
+• A voice keyboard with one big button for all other text fields
+• Works as the speech recognition service for other apps
+
+LIVE SUBTITLES
+• See what is said in videos, podcasts and other audio, on top of any app
+• Move the subtitles where you want them
+
+RECORDINGS TO TEXT
+• Share a voice message, interview or lecture and get its text
+• Recordings that last for hours are fine
+
+PRIVATE
+• No internet permission, no account, no ads, no tracking
+• Recordings are never stored
+• Open source
+
+GOOD TO KNOW
+• The speech model is included, nothing else has to be downloaded
+• It understands 25 languages and recognizes by itself which one you speak: Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, Swedish and Ukrainian
+• More models for more languages, or for translation into English, can be added from a file
+• Gboard and Samsung Keyboard only use their own voice input. With them, switch to the voice keyboard of this app.
+• Live subtitles need Android 10 or newer. Some apps do not let others hear their sound.
+
+OPEN SOURCE
+License: Apache 2.0. Source code, questions and suggestions: https://github.com/notune/android_transcribe_app
+Included speech model: Parakeet Ultra by Moondream (CC BY 4.0)

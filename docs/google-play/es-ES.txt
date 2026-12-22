@@ -1,0 +1,30 @@
+Habla en lugar de escribir, en cualquier app. Todo ocurre en tu teléfono: esta app ni siquiera tiene permiso para usar internet.
+
+ENTRADA DE VOZ EN TODAS PARTES
+• Toca el micrófono de una app o página web, habla y ahí está el texto
+• Un teclado de voz con un botón grande para todos los demás campos
+• Funciona como servicio de reconocimiento de voz para otras apps
+
+SUBTÍTULOS EN DIRECTO
+• Lee lo que se dice en vídeos, pódcasts y otros sonidos, encima de cualquier app
+• Coloca los subtítulos donde quieras
+
+GRABACIONES A TEXTO
+• Comparte un mensaje de voz, una entrevista o una clase y obtén el texto
+• También sirven grabaciones de varias horas
+
+PRIVADA
+• Sin permiso de internet, sin cuenta, sin anuncios, sin rastreo
+• Las grabaciones nunca se guardan
+• Código abierto
+
+CONVIENE SABER
+• El modelo de voz está incluido, no hay que descargar nada más
+• Entiende 25 idiomas y reconoce por sí mismo cuál hablas: alemán, búlgaro, checo, croata, danés, eslovaco, esloveno, español, estonio, finés, francés, griego, húngaro, inglés, italiano, letón, lituano, maltés, neerlandés, polaco, portugués, rumano, ruso, sueco y ucraniano
+• Puedes añadir desde un archivo modelos para más idiomas o para traducir al inglés
+• Gboard y el Teclado Samsung solo usan su propia entrada de voz. Con ellos, cambia al teclado de voz de esta app.
+• Los subtítulos en directo necesitan Android 10 o posterior. Algunas apps no dejan que otras escuchen su sonido.
+
+CÓDIGO ABIERTO
+Licencia: Apache 2.0. Código fuente, preguntas y sugerencias: https://github.com/notune/android_transcribe_app
+Modelo de voz incluido: Parakeet Ultra de Moondream (CC BY 4.0)

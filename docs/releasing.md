@@ -30,7 +30,7 @@ Play Console asks for some explanations:
   - *Media projection*: live subtitles for the sound that the phone plays, started by the user.
   - *Media processing* and, before Android 15, *data sync*: turns an audio file that the user picked into text, which can take many minutes.
 
-Store texts are in `fastlane/metadata/android`, images in its `images` folders. `tools/make_store_images.py` makes the images again.
+Titles, short descriptions, changelogs and images are in `fastlane/metadata/android`. The long descriptions for Google Play are in `docs/google-play`, because the edition there always includes the model. `tools/make_store_images.py` makes the images again.
 
 ## Names that must stay
 
