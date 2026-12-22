@@ -1,0 +1,26 @@
+Fale em vez de digitar, em qualquer app. Tudo acontece no seu telefone: este app nem tem permissão para usar a internet.
+
+ENTRADA DE VOZ EM TODO LUGAR
+• Toque no microfone de um app ou site, fale, e o texto está lá
+• Um teclado de voz com um botão grande para todos os outros campos
+• Funciona como serviço de reconhecimento de fala para outros apps
+
+LEGENDAS AO VIVO
+• Leia o que é dito em vídeos, podcasts e outros áudios, sobre qualquer app
+• Coloque as legendas onde quiser
+
+GRAVAÇÕES EM TEXTO
+• Compartilhe uma mensagem de voz, entrevista ou aula e receba o texto
+• Gravações de várias horas também funcionam
+
+PRIVADO
+• Sem permissão de internet, sem conta, sem anúncios, sem rastreamento
+• As gravações nunca são armazenadas
+• Código aberto
+
+BOM SABER
+• O modelo de voz recomendado entende 25 idiomas europeus e reconhece sozinho qual você fala
+• Se a sua edição vier sem modelo, o app mostra na primeira vez como adicionar um
+• Outros modelos, para mais idiomas ou para traduzir para o inglês, podem ser adicionados de um arquivo
+• O Gboard e o Teclado Samsung só usam a própria entrada de voz. Com eles, mude para o teclado de voz deste app.
+• As legendas ao vivo precisam do Android 10 ou mais recente. Alguns apps não permitem que outros ouçam o som deles.

@@ -1,0 +1,7 @@
+Ricostruita da zero. Le impostazioni e i modelli importati restano.
+• Nuovo design per app, pannello e tastiera vocale
+• Nuovo modello vocale per 25 lingue: Parakeet Ultra
+• Il testo che non è stato possibile inserire resta e viene riproposto
+• Testo da file audio e video, anche di ore
+• Apri un modello .gguf scaricato direttamente con l’app
+• Occupa molto meno spazio

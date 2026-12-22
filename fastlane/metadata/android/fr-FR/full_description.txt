@@ -1,0 +1,26 @@
+Parlez au lieu de taper, dans toutes les applications. Tout se passe sur votre téléphone : cette application n’a même pas l’autorisation d’utiliser Internet.
+
+SAISIE VOCALE PARTOUT
+• Touchez le micro d’une application ou d’un site, parlez, et le texte est là
+• Un clavier vocal avec un gros bouton pour tous les autres champs
+• Fonctionne comme service de reconnaissance vocale pour d’autres applications
+
+SOUS-TITRES EN DIRECT
+• Lisez ce qui est dit dans les vidéos, les podcasts et autres sons, par-dessus toute application
+• Placez les sous-titres où vous voulez
+
+ENREGISTREMENTS EN TEXTE
+• Partagez un message vocal, une interview ou un cours et obtenez son texte
+• Les enregistrements de plusieurs heures ne posent pas de problème
+
+PRIVÉE
+• Pas d’autorisation Internet, pas de compte, pas de publicité, pas de suivi
+• Les enregistrements ne sont jamais conservés
+• Open source
+
+BON À SAVOIR
+• Le modèle vocal recommandé comprend 25 langues européennes et reconnaît tout seul celle que vous parlez
+• Si votre édition est livrée sans modèle, l’application vous montre au premier démarrage comment en ajouter un
+• D’autres modèles, pour plus de langues ou pour traduire en anglais, s’ajoutent à partir d’un fichier
+• Gboard et le Clavier Samsung n’utilisent que leur propre saisie vocale. Avec eux, passez au clavier vocal de cette application.
+• Les sous-titres en direct nécessitent Android 10 ou plus récent. Certaines applications ne laissent pas les autres accéder à leur audio.

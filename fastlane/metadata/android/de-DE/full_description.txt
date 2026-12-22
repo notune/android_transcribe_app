@@ -1,0 +1,26 @@
+Sprich, statt zu tippen, in jeder App. Alles passiert auf deinem Handy: Diese App hat nicht einmal die Berechtigung, das Internet zu benutzen.
+
+SPRACHEINGABE ÜBERALL
+• Tippe auf das Mikrofon in einer App oder auf einer Website, sprich, und der Text ist da
+• Eine Sprachtastatur mit einem großen Knopf für alle anderen Textfelder
+• Funktioniert als Spracherkennungsdienst für andere Apps
+
+LIVE-UNTERTITEL
+• Lies mit, was in Videos, Podcasts und anderem Ton gesagt wird, über jeder App
+• Schiebe die Untertitel dorthin, wo du sie haben möchtest
+
+AUFNAHMEN ZU TEXT
+• Teile eine Sprachnachricht, ein Interview oder einen Vortrag und erhalte den Text
+• Auch stundenlange Aufnahmen sind kein Problem
+
+PRIVAT
+• Keine Internet-Berechtigung, kein Konto, keine Werbung, kein Tracking
+• Aufnahmen werden nie gespeichert
+• Open Source
+
+GUT ZU WISSEN
+• Das empfohlene Sprachmodell versteht 25 europäische Sprachen und erkennt selbst, welche du sprichst
+• Enthält deine Ausgabe kein Modell, zeigt dir die App beim ersten Start, wie du eins hinzufügst
+• Weitere Modelle für mehr Sprachen oder zum Übersetzen ins Englische lassen sich aus einer Datei hinzufügen
+• Gboard und die Samsung-Tastatur benutzen nur ihre eigene Spracheingabe. Wechsle dort zur Sprachtastatur dieser App.
+• Live-Untertitel brauchen Android 10 oder neuer. Manche Apps lassen andere ihren Ton nicht mithören.

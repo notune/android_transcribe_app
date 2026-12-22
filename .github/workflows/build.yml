@@ -1,0 +1,139 @@
+name: Build
+
+# Every push is built and tested. A new app.versionName on main is released:
+# the workflow makes the tag, signs everything and attaches it to a GitHub release.
+# A branch "release/..." gives the same signed files as a trial, without publishing them.
+on:
+  push:
+    branches: [main, 'release/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      sign: ${{ steps.version.outputs.sign }}
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Is this a new version?
+        id: version
+        run: |
+          version=$(sed -n 's/^app.versionName=//p' gradle.properties)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          sign=false publish=false
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            case "$GITHUB_REF" in
+              refs/heads/release/*) sign=true ;;
+              refs/heads/main) git rev-parse -q --verify "refs/tags/v$version" > /dev/null || sign=true publish=true ;;
+            esac
+          fi
+          echo "sign=$sign" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+      - name: Test and check
+        run: ./gradlew :app:testFdroidDebugUnitTest :app:lintFdroidDebug :app:assembleFdroidDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: debug-apk
+          path: app/build/outputs/apk/fdroid/debug/*.apk
+
+  release:
+    needs: test
+    if: needs.test.outputs.sign == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.test.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/offline-voice-input/models
+          key: model-${{ hashFiles('tools/fetch_model.sh', 'tools/repack_model.py') }}
+      - name: Fetch the speech model
+        run: |
+          python3 -m pip install --quiet --break-system-packages numpy
+          tools/fetch_model.sh
+      - name: Build and sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.STORE_PASS }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: |
+          export KEYSTORE_FILE="$RUNNER_TEMP/release.keystore"
+          trap 'rm -f "$KEYSTORE_FILE"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+          ./gradlew --no-configuration-cache :app:bundlePlayRelease :app:assembleCompleteRelease :app:assembleFdroidRelease
+      - name: Collect the files
+        env:
+          CERTIFICATE: 800129861af26536bc4ff2dc2fc453bc63d7f22437654c09c5a16e7e3680b32b
+        run: |
+          mkdir dist
+          cp app/build/outputs/apk/complete/release/app-complete-release.apk "dist/offline-voice-input-$VERSION.apk"
+          cp app/build/outputs/apk/fdroid/release/app-fdroid-release.apk "dist/offline-voice-input-$VERSION-fdroid.apk"
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab "dist/offline-voice-input-$VERSION.aab"
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          for apk in dist/*.apk; do
+            # Android only installs an update that has the same certificate as the version before.
+            certificates=$("$apksigner" verify --print-certs "$apk")
+            if ! grep -q "SHA-256 digest: $CERTIFICATE" <<< "$certificates"; then
+              echo "Signed with another key than the earlier releases" >&2
+              exit 1
+            fi
+            permissions=$("$(dirname "$apksigner")/aapt2" dump permissions "$apk")
+            if grep -q 'android.permission.INTERNET' <<< "$permissions"; then
+              echo "The app must not have internet access" >&2
+              exit 1
+            fi
+          done
+          (cd dist && sha256sum * > SHA256SUMS)
+      - name: Keep the files of a trial
+        if: needs.test.outputs.publish != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: signed
+          path: dist
+          compression-level: 0
+          retention-days: 7
+      - name: Publish
+        if: needs.test.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          notes="docs/release-notes/$VERSION.md"
+          if [ ! -f "$notes" ]; then
+            code=$(sed -n 's/^app.versionCode=//p' gradle.properties)
+            notes="fastlane/metadata/android/en-US/changelogs/$code.txt"
+          fi
+          gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" --title "$VERSION" --notes-file "$notes"

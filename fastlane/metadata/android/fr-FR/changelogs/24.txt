@@ -1,0 +1,7 @@
+Entièrement reconstruite. Vos réglages et modèles importés sont conservés.
+• Nouveau design de l’application, du panneau et du clavier vocal
+• Nouveau modèle vocal pour 25 langues : Parakeet Ultra
+• Le texte qui n’a pas pu être inséré est conservé et proposé à nouveau
+• Texte à partir de fichiers audio et vidéo, même de plusieurs heures
+• Ouvrez un modèle .gguf téléchargé directement avec l’application
+• Prend beaucoup moins de place

@@ -1,1 +1,1 @@
-Private, offline speech-to-text for your keyboard, with live subtitles
+Turn speech into text, entirely on your phone. No internet, no account.

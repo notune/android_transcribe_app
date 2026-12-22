@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+    <application>
+        <!-- A real other app, with its own process. In Java, because Kotlin's library is only in the tested app. -->
+        <activity
+            android:name="dev.notune.transcribe.OtherApp"
+            android:exported="true"
+            android:label="Other app"
+            android:theme="@android:style/Theme.Material.Light" />
+        <service
+            android:name="dev.notune.transcribe.OtherApp$Keyboard"
+            android:exported="true"
+            android:label="Other keyboard"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/other_keyboard" />
+        </service>
+    </application>
+</manifest>

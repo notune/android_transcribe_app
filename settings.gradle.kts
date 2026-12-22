@@ -5,15 +5,12 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
         google()
         mavenCentral()
     }
 }
-
-rootProject.name = "OfflineVoiceInput"
-include(":app")
-include(":model_assets")
+rootProject.name = "offline-voice-input"
+include(":app", ":speechmodel")

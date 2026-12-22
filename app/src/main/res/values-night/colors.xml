@@ -1,14 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark overrides for the keyboard/IME palette. The main app uses Material 3
-         theme attributes (colorSurface/colorOnSurface/…) which adapt to dark mode
-         automatically, so only the IME's explicit colors need night variants. -->
-    <!-- Brighter "ready" green so it reads on dark surfaces. -->
-    <color name="status_ok">#81C784</color>
-
-    <color name="ime_bg">#1E1E1E</color>
-    <color name="ime_card_bg">#2A2A2A</color>
-    <color name="ime_text">#ECECEC</color>
-    <color name="ime_hint">#9E9E9E</color>
-    <color name="ime_key_bg">#3A3A3A</color>
+    <color name="background">#0E1513</color>
 </resources>

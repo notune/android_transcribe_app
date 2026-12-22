@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:icon="@drawable/ic_mic"
+    android:settingsActivity="dev.notune.transcribe.ui.MainActivity"
+    android:supportsSwitchingToNextInputMethod="true"
+    tools:targetApi="28">
+    <!-- "voice" lets the microphone key of other keyboards find this one. -->
+    <subtype
+        android:icon="@drawable/ic_mic"
+        android:imeSubtypeExtraValue="requireNetworkConnectivity=false"
+        android:imeSubtypeMode="voice"
+        android:isAuxiliary="false"
+        android:label="@string/voice_keyboard_label"
+        android:overridesImplicitlyEnabledSubtype="true"
+        android:subtypeId="1" />
+</input-method>

@@ -1,293 +1,153 @@
-import java.io.FileInputStream
-import java.security.MessageDigest
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    id("com.android.application")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
 }
 
-// ABIs to build native code for. Releases ship arm64 only; pass e.g.
-// -PtargetAbis=x86_64 (comma-separated) to run on an x86_64 emulator.
-val targetAbis = (project.findProperty("targetAbis") as String? ?: "arm64-v8a")
-    .split(",").map { it.trim() }.filter { it.isNotEmpty() }
+fun property(name: String) = providers.gradleProperty(name).get()
+val modelAssets = rootProject.file("speechmodel/src/main/assets")
 
 android {
     namespace = "dev.notune.transcribe"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
+    ndkVersion = "28.2.13676358"
 
     defaultConfig {
         applicationId = "dev.notune.transcribe"
         minSdk = 26
         targetSdk = 36
-        versionCode = 23
-        versionName = "0.2.3"
+        versionCode = property("app.versionCode").toInt()
+        versionName = property("app.versionName")
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
-            abiFilters += targetAbis
+            abiFilters += listOf("arm64-v8a", "x86_64")
         }
-    }
-
-    // "standard" (GitHub releases, Google Play) ships the Parakeet model;
-    // "fdroid" is the same app without it: F-Droid builds everything from
-    // source, so users import a model they downloaded in their browser.
-    flavorDimensions += "distribution"
-    productFlavors {
-        create("standard") {
-            dimension = "distribution"
-        }
-        create("fdroid") {
-            dimension = "distribution"
-        }
-    }
-
-    signingConfigs {
-        create("release") {
-            val ksFile = rootProject.file("release.keystore")
-            if (ksFile.exists()) {
-                storeFile = ksFile
-                storePassword = System.getenv("STORE_PASS") ?: "password"
-                keyAlias = System.getenv("KEY_ALIAS") ?: "release"
-                keyPassword = System.getenv("KEY_PASS") ?: "password"
+        externalNativeBuild {
+            cmake {
+                arguments += listOf("-DANDROID_STL=c++_shared")
+                targets += "offlinevoice"
             }
         }
     }
 
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+
+    flavorDimensions += "edition"
+    productFlavors {
+        // Google Play: the model is an asset pack next to the app.
+        create("play") {
+            dimension = "edition"
+            buildConfigField("boolean", "INCLUDES_MODEL", "true")
+        }
+        // One APK with everything, for GitHub releases.
+        create("complete") {
+            dimension = "edition"
+            buildConfigField("boolean", "INCLUDES_MODEL", "true")
+        }
+        // No model: the user downloads one in the browser and imports it.
+        create("fdroid") {
+            dimension = "edition"
+            buildConfigField("boolean", "INCLUDES_MODEL", "false")
+        }
+    }
+    assetPacks += ":speechmodel"
+    // Google Play would leave out all languages that the phone does not use, but Android lets
+    // people choose another one for this app, and the app cannot load it later.
+    bundle.language.enableSplit = false
+    sourceSets.getByName("complete").assets.srcDir(modelAssets)
+
+    androidResources {
+        noCompress += "gguf"
+        generateLocaleConfig = true
+    }
+
+    // CI passes the keystore in; without it release builds stay unsigned.
+    val keystore = providers.environmentVariable("KEYSTORE_FILE").orNull
+    if (keystore != null) {
+        signingConfigs.create("release") {
+            storeFile = file(keystore)
+            storePassword = providers.environmentVariable("STORE_PASS").get()
+            keyAlias = providers.environmentVariable("KEY_ALIAS").get()
+            keyPassword = providers.environmentVariable("KEY_PASS").get()
+        }
+    }
     buildTypes {
+        // Next to the released app on the same phone.
+        debug {
+            applicationIdSuffix = ".debug"
+        }
         release {
-            // R8 drops the unused parts of Material/AppCompat. Native code
-            // calls back into Java by name; proguard-rules.pro keeps those.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release")
+            ndk.debugSymbolLevel = "SYMBOL_TABLE"
+            vcsInfo.include = false  // the same APK from the same source, wherever it is built
         }
     }
 
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
-
-    // Source sets — the Rust-built .so files land in jniLibs via cargo-ndk
-    sourceSets {
-        getByName("main") {
-            jniLibs.srcDirs("src/main/jniLibs")
-        }
-    }
-
     packaging {
-        jniLibs {
-            useLegacyPackaging = false          // extractNativeLibs=false (16KB safe)
-            // Already stripped of debug info by cargoNdkBuild; AGP's stripping
-            // would also remove the function names native crash traces show.
-            keepDebugSymbols += "**/*.so"
-        }
+        resources.excludes += listOf("META-INF/*.version", "META-INF/**/LICENSE*", "kotlin/**", "DebugProbesKt.bin")
     }
-
-    // Play Asset Delivery: large model files go into a separate asset pack
-    // so the base module stays under the 200 MB Play Store limit. Only the
-    // standard flavor is built as a bundle.
-    assetPacks += listOf(":model_assets")
+    // Keeps the APK identical between builds (F-Droid checks this).
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+    lint {
+        disable += listOf("ObsoleteSdkInt", "GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+        warningsAsErrors = false
+        abortOnError = true
+    }
+    testOptions.unitTests.isReturnDefaultValues = true
 }
 
-// For APK builds (assemble/install), asset packs are ignored by AGP so we
-// must include the asset-pack assets as an extra source directory.  For
-// bundle builds the asset pack module handles delivery and we must NOT add
-// the directory here (would cause duplicate-resource errors).
-val isBundle = gradle.startParameter.taskNames.any {
-    it.contains("bundle", ignoreCase = true)
-}
-if (!isBundle) {
-    android.sourceSets.getByName("standard") {
-        assets.srcDirs(rootProject.file("model_assets/src/main/assets"))
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_17
     }
 }
+
+// A Complete build without its model would only fail on the phone.
+val checkModel = tasks.register("checkModel") {
+    val model = modelAssets.resolve("model/included.gguf")
+    doLast {
+        check(model.isFile) { "The speech model is missing. Run tools/fetch_model.sh first." }
+    }
+}
+tasks.matching { it.name.matches(Regex("(merge|package)(Play|Complete).*Assets")) }.configureEach { dependsOn(checkModel) }
 
 dependencies {
-    // Material Components (Material 3 / Material You). Pulls in AppCompat.
-    implementation("com.google.android.material:material:1.12.0")
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.material3)
+    implementation(libs.compose.ui)
+    implementation(libs.activity.compose)
+    implementation(libs.core.ktx)
+    implementation(libs.lifecycle.compose)
+    implementation(libs.savedstate)
+    implementation(libs.coroutines)
+    debugImplementation(libs.compose.tooling)
 
-    // Material/AppCompat transitively pull the legacy kotlin-stdlib-jdk7/jdk8:1.6.21
-    // (via kotlinx-coroutines-android), whose classes were folded into
-    // kotlin-stdlib in Kotlin 1.8 — causing duplicate-class build failures.
-    // Align them with the resolved kotlin-stdlib (1.8.22), where they are empty
-    // stubs. See https://kotlinlang.org/docs/whatsnew18.html#kotlin-stdlib
-    constraints {
-        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22")
-        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22")
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Rust / cargo-ndk build task
-// ---------------------------------------------------------------------------
-
-val cargoNdkBuild by tasks.registering(Exec::class) {
-    description = "Build Rust native code via cargo-ndk"
-    group = "build"
-
-    workingDir = rootProject.projectDir   // Cargo.toml lives at project root
-
-    // Detect NDK path from local.properties or env
-    val ndkDir = project.findProperty("ndk.dir")?.toString()
-        ?: System.getenv("ANDROID_NDK_HOME")
-        ?: System.getenv("ANDROID_NDK")
-        ?: android.ndkDirectory.absolutePath
-
-    environment("ANDROID_NDK_HOME", ndkDir)
-    // transcribe-cpp-sys builds its C++ core through CMake, whose Android
-    // platform detection needs one of these (ANDROID_NDK_HOME is not enough).
-    environment("ANDROID_NDK_ROOT", ndkDir)
-    environment("ANDROID_NDK", ndkDir)
-    // ggml cannot autodetect the CPU when cross-compiling and falls back to
-    // baseline armv8-a, losing the dotprod/fp16 kernels its quantized matmuls
-    // rely on (several times slower). armv8.2-a+dotprod+fp16 is supported by
-    // arm64 phones from ~2018 on; the engine refuses older CPUs with a clear
-    // error at load (see check_cpu_features in src/engine.rs) instead of
-    // crashing mid-inference.
-    environment("TRANSCRIBE_CMAKE_ARGS", "-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16")
-
-    val jniLibsDir = project.file("src/main/jniLibs")
-
-    commandLine(
-        listOf("cargo", "ndk") +
-            targetAbis.flatMap { listOf("-t", it) } +
-            listOf("-o", jniLibsDir.absolutePath, "build", "--release")
-    )
-
-    // Copy libc++_shared.so from NDK (needed because Rust links against it
-    // dynamically), then drop the debug info from both libraries: the NDK's
-    // libc++ alone carries 7.5 MB of it. The symbol tables stay, so native crash
-    // traces keep their function names. Stripped here with the NDK's own tool,
-    // not by AGP, whose stripping quietly does nothing when it doesn't find the
-    // NDK it expects; builds must come out the same everywhere (F-Droid).
-    doLast {
-        val ndkPath = environment["ANDROID_NDK_HOME"] as String
-        val triples = mapOf("arm64-v8a" to "aarch64-linux-android", "x86_64" to "x86_64-linux-android")
-        val llvmStrip = file("$ndkPath/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip")
-        if (!llvmStrip.exists()) {
-            throw GradleException("llvm-strip not found in NDK at: ${llvmStrip.absolutePath}")
-        }
-        targetAbis.forEach { abi ->
-            val triple = triples[abi] ?: throw GradleException("Unsupported ABI: $abi")
-            val libcpp = file("$ndkPath/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/$triple/libc++_shared.so")
-            if (!libcpp.exists()) {
-                throw GradleException("libc++_shared.so not found in NDK at: ${libcpp.absolutePath}")
-            }
-            val destDir = File(jniLibsDir, abi)
-            destDir.mkdirs()
-            libcpp.copyTo(File(destDir, "libc++_shared.so"), overwrite = true)
-            println("Copied libc++_shared.so ($abi) from NDK")
-
-            destDir.listFiles { f -> f.name.endsWith(".so") }!!.forEach { lib ->
-                val exitCode = ProcessBuilder(llvmStrip.absolutePath, "--strip-debug", lib.absolutePath)
-                    .inheritIO()
-                    .start()
-                    .waitFor()
-                if (exitCode != 0) {
-                    throw GradleException("llvm-strip failed on ${lib.name} (exit code $exitCode)")
-                }
-            }
-        }
-    }
-
-    outputs.dir(jniLibsDir)
-    // No input tracking — always run and let cargo's own incremental build
-    // decide what to recompile (a no-op cargo invocation is fast). Without
-    // this, Gradle sees unchanged outputs and skips Rust rebuilds entirely.
-    outputs.upToDateWhen { false }
-}
-
-// Wire the cargo-ndk build into the Android build lifecycle
-tasks.named("preBuild") {
-    dependsOn(cargoNdkBuild)
-}
-
-// ---------------------------------------------------------------------------
-// Model asset download task
-// ---------------------------------------------------------------------------
-
-data class ModelFile(val name: String, val sha256: String)
-
-// The bundled GGUF goes into the model_assets asset pack so the base module
-// stays under the Play Store 200 MB compressed-download limit.
-val modelPackFiles = listOf(
-    ModelFile("parakeet-tdt-0.6b-v3-Q4_K_M.gguf",
-        "b68557be1e3c40207fd7c4bd9d63f1d3316b963f15325bfb0cc16a8bb0ffd181"),
-)
-
-val huggingFaceRepo = "https://huggingface.co/handy-computer/parakeet-tdt-0.6b-v3-gguf/resolve/main"
-
-fun downloadToDir(assetsDir: File, files: List<ModelFile>) {
-    assetsDir.mkdirs()
-    files.forEach { model ->
-        val destFile = File(assetsDir, model.name)
-        if (destFile.exists() && model.sha256.isNotEmpty()) {
-            val digest = MessageDigest.getInstance("SHA-256")
-            FileInputStream(destFile).use { fis ->
-                val buf = ByteArray(8192)
-                var read: Int
-                while (fis.read(buf).also { read = it } != -1) {
-                    digest.update(buf, 0, read)
-                }
-            }
-            val hash = digest.digest().joinToString("") { "%02x".format(it) }
-            if (hash == model.sha256) {
-                println("  ✓ ${model.name} already downloaded and verified")
-                return@forEach
-            } else {
-                println("  ✗ ${model.name} checksum mismatch, re-downloading...")
-                destFile.delete()
-            }
-        }
-
-        if (!destFile.exists()) {
-            println("  ↓ Downloading ${model.name}...")
-            val downloadUrl = "$huggingFaceRepo/${model.name}?download=true"
-            val proc = ProcessBuilder("curl", "-L", "-f", "-o", destFile.absolutePath, downloadUrl)
-                .inheritIO()
-                .start()
-            val exitCode = proc.waitFor()
-            if (exitCode != 0) {
-                throw GradleException("Failed to download ${model.name} (curl exit code $exitCode)")
-            }
-
-            if (model.sha256.isNotEmpty()) {
-                val digest = MessageDigest.getInstance("SHA-256")
-                FileInputStream(destFile).use { fis ->
-                    val buf = ByteArray(8192)
-                    var read: Int
-                    while (fis.read(buf).also { read = it } != -1) {
-                        digest.update(buf, 0, read)
-                    }
-                }
-                val hash = digest.digest().joinToString("") { "%02x".format(it) }
-                if (hash != model.sha256) {
-                    throw GradleException(
-                        "Checksum verification failed for ${model.name}:\n" +
-                        "  Expected: ${model.sha256}\n" +
-                        "  Got:      $hash"
-                    )
-                }
-                println("  ✓ ${model.name} verified")
-            }
-        }
-    }
-}
-
-val downloadModels by tasks.registering {
-    description = "Download the built-in speech model (GGUF)"
-    group = "build"
-
-    // The GGUF -> asset pack (separate install-time delivery)
-    val packAssetsDir = rootProject.file("model_assets/src/main/assets/builtin-model")
-
-    outputs.dir(packAssetsDir)
-
-    doLast {
-        downloadToDir(packAssetsDir, modelPackFiles)
-    }
-}
-
-// Only the standard flavor bundles the model; fdroid builds never download it.
-tasks.matching { it.name.matches(Regex("preStandard\\w*Build")) }.configureEach {
-    dependsOn(downloadModels)
+    testImplementation(libs.junit)
+    testImplementation(libs.coroutines.test)
+    androidTestImplementation(libs.junit)
+    androidTestImplementation(libs.test.runner)
+    androidTestImplementation(libs.test.ext)
+    androidTestImplementation(libs.uiautomator)
 }

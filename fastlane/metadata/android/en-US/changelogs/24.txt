@@ -1,0 +1,7 @@
+Rebuilt from scratch. Your settings and imported models are kept.
+• New design for the app, the voice panel and the voice keyboard
+• New speech model for 25 languages: Parakeet Ultra
+• Text that could not be inserted is kept and offered again
+• Turn audio and video files into text, even if they last for hours
+• Open a downloaded .gguf model directly with the app
+• Needs much less storage

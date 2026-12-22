@@ -1,30 +1,26 @@
-Offline Voice Input turns your speech into text entirely on your device. Whether you're writing messages, taking notes or searching, your voice never leaves your phone: the app has no internet permission, no account and no tracking.
+Speak instead of typing, in any app. Everything happens on your phone: this app does not even have permission to use the internet.
 
-VOICE TYPING IN ANY APP
-Tap the microphone on a compatible keyboard (such as AnySoftKeyboard or Microsoft SwiftKey) or a website's voice-search button, and your speech is typed straight into the text field. The app registers as your device's speech-to-text provider, so it works with a wide range of keyboards and apps. Keyboards whose mic key switches to a voice keyboard (HeliBoard, FlorisBoard, OpenBoard, …) open the included voice keyboard instead.
+VOICE INPUT EVERYWHERE
+• Tap the microphone in an app or on a website, speak, and the text is there
+• A voice keyboard with one big button for all other text fields
+• Works as the speech recognition service for other apps
 
 LIVE SUBTITLES
-Real-time, on-device captions for any audio or video playing on your phone: videos, podcasts, meetings and more.
+• See what is said in videos, podcasts and other audio, on top of any app
+• Move the subtitles where you want them
 
-TRANSCRIBE AUDIO FILES
-Share an audio file to Offline Voice Input (or open it with the app) to turn the recording into text.
+RECORDINGS TO TEXT
+• Share a voice message, interview or lecture and get its text
+• Recordings that last for hours are fine
 
-SPEECH MODELS
-F-Droid builds everything from source, so this version comes without a speech model. On first start, the app walks you through adding one in two steps: your browser downloads the recommended model (NVIDIA Parakeet TDT 0.6B v3, 485 MB, 25 European languages), then you import the file. You can also import any other transcribe.cpp GGUF model, for example Whisper for 99 languages or a small English-only Parakeet. The app itself never goes online.
+PRIVATE
+• No internet permission, no account, no ads, no tracking
+• Recordings are never stored
+• Open source
 
-FEATURES
-• 100% offline: works in airplane mode, nothing is ever uploaded
-• Private by design: audio is processed on-device and never stored or sent
-• Optional auto-stop after silence and pausing of playing media while you speak
-• Translation to English with Whisper models
-• Material You design with dark mode
-• Free and open source (MIT License)
-
-Languages of the recommended model: Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, Swedish, Ukrainian.
-
-Note: some keyboards (such as Gboard) only use their own voice typing and can't pass speech to other apps. With those, use the included voice keyboard.
-
-Speech recognition runs on transcribe.cpp (ggml), wrapped in a Rust core with a native Android interface.
-
-Source code, issues and contributions:
-https://github.com/notune/android_transcribe_app
+GOOD TO KNOW
+• The recommended speech model understands 25 European languages and recognizes by itself which one you speak
+• If your edition comes without a model, the app shows you at the first start how to add one
+• More models for more languages, or for translation into English, can be added from a file
+• Gboard and Samsung Keyboard only use their own voice input. With them, switch to the voice keyboard of this app.
+• Live subtitles need Android 10 or newer. Some apps do not let others hear their sound.

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
+    <application>
+        <!-- Plays the part of another app in tests. -->
+        <activity
+            android:name=".TestPage"
+            android:exported="true"
+            android:label="Test page"
+            android:taskAffinity="dev.notune.transcribe.testpage"
+            android:theme="@android:style/Theme.Material.Light"
+            android:windowSoftInputMode="adjustResize" />
+        <!-- The background of the store screenshots. -->
+        <activity
+            android:name=".SceneActivity"
+            android:exported="true"
+            android:label="Scene"
+            android:taskAffinity="dev.notune.transcribe.scene"
+            android:theme="@style/Theme.App"
+            android:windowSoftInputMode="adjustResize" />
+    </application>
+</manifest>

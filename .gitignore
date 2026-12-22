@@ -1,42 +1,12 @@
-# Gradle
 .gradle/
+.kotlin/
+.idea/
 build/
-app/build/
-
-# IDE
-/.idea/
-*.iml
-.vscode/
-.project
-.classpath
-.settings/
-
-# Editor swap files
-*.kate-swp
-*~
-*.swp
-
-# Android
+.cxx/
 local.properties
-
-# Keystore (sensitive)
-release.keystore
-
-# Rust build output
-/target/
-
-# Native libs (built by cargo-ndk at build time)
-app/src/main/jniLibs/
-
-# Model files (downloaded at build time)
-*.gguf
-
-# Build outputs
-*.apk
-*.aab
-*.apks
-*.idsig
-
-# macOS
-.DS_Store
-._*
+*.jks
+*.keystore
+# Created by tools/fetch_model.sh
+/speechmodel/src/main/assets/model/
+*.gguf.part
+__pycache__/

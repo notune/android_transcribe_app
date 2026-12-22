@@ -1,0 +1,7 @@
+Von Grund auf neu entwickelt. Deine Einstellungen und importierten Modelle bleiben.
+• Neues Design für App, Sprachfenster und Sprachtastatur
+• Neues Sprachmodell für 25 Sprachen: Parakeet Ultra
+• Text, der nicht eingefügt werden konnte, bleibt und wird wieder angeboten
+• Text aus Audio- und Videodateien, auch stundenlangen
+• Heruntergeladene .gguf-Modelle direkt mit der App öffnen
+• Braucht viel weniger Speicherplatz
