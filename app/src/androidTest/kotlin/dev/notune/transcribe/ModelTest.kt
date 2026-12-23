@@ -24,11 +24,12 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 
-/** Importing, choosing and losing models. Needs whisper-tiny-Q8_0.gguf in /data/local/tmp. */
+/** Importing, choosing and losing models. Needs whisper-tiny-Q8_0.gguf in /data/local/tmp, and the recommended Nemotron for live text. */
 class ModelTest {
     private val app get() = Phone.app
     private val folder = File(Phone.context.cacheDir, "models-to-import")
     private val good = File("/data/local/tmp/whisper-tiny-Q8_0.gguf")
+    private val live = File("/data/local/tmp/nemotron-3.5-asr-streaming-0.6b-Q4_K_M.gguf")
 
     @Before fun clean() {
         Phone.reset()
@@ -151,6 +152,31 @@ class ModelTest {
         assertEquals("test-deadly.gguf", next.takeDeadlyModel()?.id)
         assertEquals(ModelStore.INCLUDED_ID, next.selected()?.id)
         assertNull(ModelStore(Phone.context).takeDeadlyModel())
+    }
+
+    /** People in videos do not pause after every sentence. */
+    @Test fun liveTextGoesOnAfterTheEndOfASentence() {
+        assumeTrue("push ${live.name} to /data/local/tmp", live.canRead())
+        val model = live.copyTo(File(File(Phone.context.noBackupFilesDir, "models"), "test-live.gguf"), overwrite = true)
+        app.models.javaClass.getDeclaredMethod("refresh").apply { isAccessible = true }.invoke(app.models)
+        app.models.select(model.name)
+        // Repeated often enough that the model ends sentences in the middle.
+        val sound = FloatArray(6 * Speech.sample.size) { Speech.sample[it % Speech.sample.size] / 32768f }
+        val chunk = 5120
+        runBlocking {
+            val stream = app.engine.openStream()!!
+            var shown = ""
+            for (at in 0..sound.size - chunk step chunk) {
+                val now = stream.feed(sound.copyOfRange(at, at + chunk))
+                assertTrue("\"$shown\" became \"$now\"", now.startsWith(shown))
+                shown = now
+            }
+            val all = stream.finish()
+            app.engine.closeStream()
+            assertTrue("no sentence ends within: $all", ". " in all)
+            // Only the last second may still be missing.
+            assertTrue("\"$shown\" is behind \"$all\"", all.startsWith(shown) && all.length - shown.length < 40)
+        }
     }
 
     @Test fun modelInfoIsKnown() = runBlocking {

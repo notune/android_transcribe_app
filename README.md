@@ -69,15 +69,15 @@ tools/fetch_model.sh                    # downloads and prepares the model, 486 
 ./gradlew :app:assembleCompleteDebug
 ```
 
-transcribe.cpp is a submodule. The build works on a copy of it with `third_party/patches/transcribe.cpp.patch` applied, which adds loading a model from a part of a file (needed to use it inside the APK) and limits the CPU variants that are built.
+transcribe.cpp is a submodule. The build works on a copy of it with `third_party/patches/transcribe.cpp.patch` applied, which adds loading a model from a part of a file (needed to use it inside the APK), limits the CPU variants that are built, and contains the fix from [pull request 218](https://github.com/handy-computer/transcribe.cpp/pull/218), without which live text stops after the end of a sentence.
 
 ## Tests
 
 ```sh
 ./gradlew :app:testFdroidDebugUnitTest
 
-# On a device or emulator. The import test needs a small model:
-adb push whisper-tiny-Q8_0.gguf /data/local/tmp/
+# On a device or emulator. The import test needs a small model, the live text test the recommended Nemotron:
+adb push whisper-tiny-Q8_0.gguf nemotron-3.5-asr-streaming-0.6b-Q4_K_M.gguf /data/local/tmp/
 ./gradlew :app:connectedCompleteDebugAndroidTest
 ```
 
