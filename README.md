@@ -34,7 +34,7 @@ height="80">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%2
 
 The included model understands 25 languages: Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, Swedish and Ukrainian. Models for more languages can be added.
 
-The app itself is available in English, German, Spanish, French, Italian, Portuguese and Russian. It needs Android 8 or newer and a 64-bit processor.
+The app itself is available in English, German, Spanish, Catalan, French, Italian, Portuguese and Russian. It needs Android 8 or newer and a 64-bit processor.
 
 ## Which keyboards work with it?
 
