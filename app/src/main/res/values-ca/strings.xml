@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_title">Entrada de veu i subtítols</string>
+    <string name="welcome_subtitle">Totalment fora de línia, privat i ràpid.</string>
+
+    <string name="section_ime">Alternativa: teclat de veu</string>
+    <string name="desc_ime">Prefereixes un teclat dedicat? Activa el teclat Offline Voice Input i canvia-hi des del selector de teclats quan vulguis utilitzar la veu com a mètode d'entrada propi.</string>
+    <string name="btn_ime_settings">Obre la configuració del teclat</string>
+
+    <string name="section_subs">Subtítols en directe</string>
+    <string name="desc_subs">Mostra subtítols de qualsevol àudio que es reprodueixi al dispositiu. Després d'iniciar-los, tria «Comparteix tota la pantalla» per obtenir millors resultats.</string>
+    <string name="subs_unsupported">Els subtítols en directe requereixen Android 10 o una versió posterior: les versions anteriors no permeten que les aplicacions capturin l'àudio d'altres aplicacions.</string>
+    <string name="btn_subs_start">Inicia els subtítols en directe</string>
+    <string name="btn_subs_advanced">Omet el diàleg de permís (avançat)</string>
+    <string name="subs_advanced_title">Omet el diàleg de captura de pantalla</string>
+    <string name="subs_advanced_body">Android sol mostrar el diàleg «Vols iniciar la gravació o la transmissió?» cada vegada que s'inicien els subtítols. Els usuaris avançats poden autoritzar-ho una sola vegada mitjançant adb; després, els subtítols s'iniciaran immediatament:\n\n1. Activa les opcions de desenvolupador i la depuració USB, i connecta el dispositiu a un ordinador amb adb.\n\n2. Executa:\n\n%1$s\n\nAixò és tot: la configuració es manté després de reiniciar el dispositiu i, un cop fet, pots desactivar la depuració USB. L'aplicació no canvia; simplement, Android autoritza automàticament el diàleg.\n\nPer desfer-ho:\n\n%2$s\n\nNota: això depèn d'un comportament no documentat d'Android (l'app-op PROJECT_MEDIA). En alguns dispositius (per exemple, certes versions de Xiaomi/Samsung) pot ser que no funcioni o que el sistema ho restableixi; el diàleg habitual sempre és una alternativa.</string>
+    <string name="subs_advanced_copy">Copia l'ordre</string>
+    <string name="subs_advanced_copied">Ordre copiada</string>
+
+    <string name="status_label">Estat:</string>
+    <string name="status_checking">S'estan comprovant les dades…</string>
+    <string name="status_ready">A punt</string>
+    <string name="status_error">Error</string>
+
+    <string name="section_settings">Configuració</string>
+    <string name="setting_auto_record">Inicia la gravació automàticament</string>
+    <string name="setting_auto_record_desc">Comença a gravar automàticament quan s'obre el teclat</string>
+
+    <string name="setting_select_transcription">Selecciona la transcripció</string>
+    <string name="setting_select_transcription_desc">Ressalta el text transcrit perquè el puguis esborrar amb una sola pulsació de retrocés</string>
+
+    <string name="setting_pause_audio">Posa l'àudio en pausa</string>
+    <string name="setting_pause_audio_desc">Posa l'àudio en pausa mentre graves</string>
+
+    <string name="setting_record_background">Grava en segon pla</string>
+    <string name="setting_record_background_desc">Continua gravant quan el teclat de veu està ocult; el text s'insereix quan hi tornes</string>
+
+    <string name="setting_auto_stop">Aturada automàtica després d'un silenci</string>
+    <string name="setting_auto_stop_desc">Tanca automàticament la finestra d'entrada de veu aproximadament 2 segons després que deixis de parlar</string>
+
+    <string name="setting_subtitle_lines">Longitud dels subtítols</string>
+    <string name="setting_subtitle_lines_desc">Nombre de línies que mostren els subtítols en directe; el text antic es desplaça</string>
+    <string name="subtitle_lines_2">2 línies</string>
+    <string name="subtitle_lines_4">4 línies</string>
+    <string name="subtitle_lines_all">Totes</string>
+
+    <string name="models_title">Models de veu</string>
+    <string name="models_section">Model de veu</string>
+    <string name="models_active_section">Model actiu</string>
+    <string name="models_builtin_sub">Inclòs a l'aplicació · 25 llengües europees</string>
+    <string name="model_desc_parakeet110m">Només anglès, petit i ràpid</string>
+    <string name="model_desc_sensevoice">Anglès, xinès, cantonès, japonès i coreà; ràpid</string>
+    <string name="model_desc_whisper_small">99 llengües, compacte; tradueix a l'anglès</string>
+    <string name="model_desc_nemotron">40 llengües, inclosos el xinès, el japonès, el coreà, l'àrab i l'hindi; amb puntuació</string>
+    <string name="model_desc_parakeet_v3_q8">Parakeet TDT 0.6B v3, amb més precisió</string>
+    <string name="model_desc_whisper_turbo">99 llengües, el més precís d'aquesta llista; no tradueix</string>
+    <string name="model_desc_browse">Explora tots els models de transcribe.cpp</string>
+    <string name="models_desc">El model integrat funciona immediatament. També pots importar qualsevol model GGUF de transcribe.cpp que hagis baixat. L'aplicació continua funcionant totalment fora de línia; les baixades es fan al navegador.</string>
+    <string name="models_loading">S'està carregant el model…</string>
+    <string name="models_import">Importa un fitxer de model (.gguf)</string>
+    <string name="models_importing">S'està important %1$s…</string>
+    <string name="models_import_done">%1$s s'ha importat</string>
+    <string name="models_import_failed">Error d'importació: no s'ha pogut copiar el fitxer.</string>
+    <string name="models_import_no_space">No hi ha prou espai d'emmagatzematge lliure per importar aquest model.</string>
+    <string name="models_import_bad_title">No és un model GGUF</string>
+    <string name="models_import_bad_body">Selecciona un fitxer de model .gguf per a transcribe.cpp. Toca «On aconseguir models» per veure els enllaços de baixada.</string>
+    <string name="models_links">On aconseguir models</string>
+    <string name="models_links_title">Baixades de models (obre-les al navegador)</string>
+    <string name="models_no_browser">No s'ha trobat cap navegador per obrir l'enllaç.</string>
+    <string name="models_delete">Suprimeix el model</string>
+    <string name="models_delete_confirm">Vols suprimir %1$s de l'emmagatzematge de l'aplicació?</string>
+    <string name="models_language_section">Llengua</string>
+    <string name="models_language_desc">La llengua que s'indica al model. «Automàtic» deixa que el model decideixi. Whisper i altres models als quals es pot indicar la llengua la respecten; els models Parakeet sempre detecten la llengua pel seu compte i ignoren aquesta configuració. Les llengües que el model actiu no admet s'ignoren.</string>
+    <string name="models_language_auto">Automàtic</string>
+    <string name="models_language_saved">Llengua desada</string>
+    <string name="models_translate">Tradueix a l'anglès</string>
+    <string name="models_translate_desc">Per als models compatibles (per exemple, Whisper): la parla en qualsevol llengua es converteix en text en anglès, també als subtítols en directe. La resta de models ho ignoren.</string>
+    <string name="btn_models">Gestiona els models de veu</string>
+    <string name="models_threads_section">Fils de CPU</string>
+    <string name="models_threads_desc">Fils utilitzats per a la transcripció. «Automàtic» tria un valor segons la CPU d'aquest dispositiu. Si la transcripció és lenta, prova altres valors; més fils no sempre vol dir més velocitat.</string>
+    <string name="models_threads_auto">Automàtic</string>
+    <!-- No model available (F-Droid builds start without one) -->
+    <string name="no_model_title">No hi ha cap model de veu instal·lat</string>
+    <string name="no_model_main">L'entrada de veu, els subtítols en directe i la transcripció de fitxers necessiten un model de veu. Toca «Afegeix un model de veu» per baixar-ne un al navegador i importar-lo.</string>
+    <string name="no_model_steps">1. Toca «Baixa el model recomanat». El navegador baixarà Parakeet TDT 0.6B v3 (485 MB, 25 llengües europees).\n2. Quan s'hagi acabat la baixada, toca «Importa un fitxer de model» a continuació i selecciona el fitxer .gguf que has baixat (normalment, a Baixades).\n\nL'aplicació continua funcionant fora de línia; només el navegador baixa el fitxer. Després d'importar-lo, pots esborrar-lo de Baixades.</string>
+    <string name="btn_download_recommended">Baixa el model recomanat (485 MB)</string>
+    <string name="btn_add_model">Afegeix un model de veu</string>
+    <string name="models_desc_no_builtin">Importa qualsevol model GGUF de transcribe.cpp que hagis baixat. L'aplicació continua funcionant totalment fora de línia; les baixades es fan al navegador.</string>
+    <string name="model_desc_recommended">Recomanat · 25 llengües europees, ràpid i precís</string>
+    <string name="voice_status_need_model">Cal un model de veu per utilitzar l'entrada de veu.</string>
+    <string name="no_model_short">No hi ha cap model de veu instal·lat. Obre Offline Voice Input per afegir-ne un.</string>
+    <string name="voice_no_model">Encara no hi ha cap model de veu instal·lat. Toca aquí per afegir-ne un.</string>
+    <string name="ime_no_model_hint">Obre l'aplicació per afegir-ne un</string>
+
+    <string name="section_benchmark">Prova de rendiment</string>
+    <string name="desc_benchmark">Mesura la velocitat de transcripció del model actiu en aquest dispositiu mitjançant una gravació de prova en anglès integrada (11 s).</string>
+    <string name="btn_benchmark">Inicia la prova</string>
+    <string name="bench_running">S'està executant la prova…</string>
+    <string name="bench_result">%1$s s d'àudio en %2$s s: %3$s× temps real</string>
+    <string name="bench_error">La prova ha fallat: %1$s</string>
+
+    <string name="section_appearance">Aparença</string>
+    <string name="theme_system">Valor predeterminat del sistema</string>
+    <string name="theme_light">Clar</string>
+    <string name="theme_dark">Fosc</string>
+
+    <string name="section_voice">Entrada de veu</string>
+    <string name="voice_status_ready">A punt. En qualsevol aplicació, toca el micròfon d'un teclat compatible i la teva veu s'escriurà al camp de text.</string>
+    <string name="voice_status_need_mic">Cal accedir al micròfon per utilitzar l'entrada de veu.</string>
+    <string name="voice_status_almost">Ja gairebé està. Quan toquis el micròfon del teclat, selecciona «Offline Voice Input» i després «Sempre». Toca «Prova l'entrada de veu» a continuació per configurar-ho ara.</string>
+    <string name="btn_voice_try">Prova l'entrada de veu</string>
+    <string name="btn_voice_grant">Concedeix accés al micròfon</string>
+    <string name="btn_voice_help">Ajuda de configuració</string>
+
+    <string name="voice_test_ok">Funciona! S'ha sentit: %1$s</string>
+    <string name="voice_test_empty">Funciona, però no s'ha detectat cap veu.</string>
+    <string name="voice_test_failed">No s'ha pogut iniciar l'entrada de veu en aquest dispositiu.</string>
+
+    <string name="voice_help_title">Configuració de l'entrada de veu</string>
+    <string name="voice_help_body">Com s'utilitza\n• Obre qualsevol aplicació i toca el micròfon d'un teclat o d'una aplicació compatible. Apareixerà un petit panell: parla-hi i toca'l per aturar la gravació; el text s'inserirà automàticament. (Activa «Aturada automàtica després d'un silenci» a la configuració perquè s'aturi sol.)\n\nQuins teclats obren el panell de veu\n• Microsoft SwiftKey (no és de codi obert) i la cerca per veu dels llocs web obren el panell directament.\n• AnySoftKeyboard és l'opció de codi obert per obrir el panell: la seva tecla de micròfon l'obre sempre que no hi hagi cap teclat de veu activat al sistema.\n\nAltres teclats de codi obert\n• HeliBoard, FlorisBoard, OpenBoard, Fossify Keyboard i Unexpected Keyboard no obren el panell: la seva tecla de micròfon canvia al teclat «Offline Voice Input». Activa'l una vegada (consulta «Alternativa: teclat de veu»), parla-hi i torna amb la tecla per canviar de teclat. FUTO Keyboard incorpora la seva pròpia entrada de veu.\n• Gboard només utilitza l'entrada de veu de Google i no pot utilitzar aquesta aplicació de cap manera.\n\nSi s'obre l'entrada de veu pròpia de SwiftKey\n• Configuració → Entrada enriquida → desactiva «Entrada de veu multimodal».\n• Després, torna a tocar el micròfon i selecciona «Offline Voice Input».\n\nSi Android et pregunta quina aplicació vols utilitzar\n• Selecciona «Offline Voice Input» i toca «Sempre».\n\nSi sempre s'obre una altra aplicació\n• Obre Configuració → Aplicacions → aquesta aplicació → «Obre per defecte» → Esborra els valors predeterminats i torna-ho a provar.</string>
+
+    <!-- Panell de veu, teclat, transcripció de fitxers i subtítols en directe -->
+    <string name="voice_listening">Escoltant… (toca per aturar)</string>
+    <string name="voice_no_speech">No s'ha reconegut cap veu</string>
+    <string name="voice_processing">S'està processant…</string>
+    <string name="voice_need_mic">Cal el permís del micròfon.\nConcedeix-lo a l'aplicació.</string>
+    <string name="ime_tap_to_record">Toca per gravar</string>
+    <string name="ime_tap_to_stop">Toca per aturar</string>
+    <string name="ime_listening">Escoltant…</string>
+    <string name="ime_need_mic">Sense permís per al micròfon</string>
+    <string name="ime_need_mic_hint">Obre l'aplicació per concedir-lo</string>
+    <string name="ime_switch_keyboard">Canvia de teclat</string>
+    <string name="ime_space">Espai</string>
+    <string name="ime_enter">Retorn</string>
+    <string name="ime_backspace">Retrocés</string>
+    <string name="action_close">Tanca</string>
+    <string name="file_preparing">S'està preparant…</string>
+    <string name="file_decoding">S'està descodificant l'àudio…</string>
+    <string name="file_transcribing">S'està transcrivint…</string>
+    <string name="file_transcribing_progress">S'està transcrivint… %1$s / %2$s</string>
+    <string name="file_transcribing_at">S'està transcrivint… %1$s</string>
+    <string name="file_copy">Copia al porta-retalls</string>
+    <string name="file_copied">Copiat al porta-retalls</string>
+    <string name="file_copied_auto">Transcripció copiada al porta-retalls</string>
+    <string name="file_no_audio">No s'ha rebut cap fitxer d'àudio</string>
+    <string name="file_decode_error">No s'ha pogut descodificar aquest fitxer d'àudio</string>
+    <string name="file_no_speech">No s'ha reconegut cap veu en aquest fitxer</string>
+    <string name="subs_waiting">S'està esperant l'àudio…</string>
+    <string name="subs_notification_title">Subtítols en directe actius</string>
+    <string name="subs_notification_text">S'està subtitulant l'àudio que es reprodueix en aquest dispositiu</string>
+    <string name="subs_stop">Atura</string>
+    <string name="subs_grant_overlay">Permet «Mostrar per sobre d'altres aplicacions»</string>
+    <string name="subs_overlay_required">Els subtítols en directe necessiten el permís «Mostrar per sobre d'altres aplicacions»</string>
+    <string name="subs_capture_denied">S'ha denegat la captura de pantalla</string>
+</resources>
