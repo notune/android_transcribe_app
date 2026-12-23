@@ -10,6 +10,8 @@ import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.text.InputType
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputConnectionWrapper
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -18,7 +20,20 @@ import androidx.core.content.ContextCompat
 
 /** Text fields and voice buttons as other apps have them. Only in debug builds. */
 class TestPage : Activity() {
-    lateinit var note: EditText
+    /** A text field that can also behave like one in a browser: it selects a moment later, and tells where the cursor is until then. */
+    class Field(context: Context) : EditText(context) {
+        var likeBrowser = false
+
+        override fun onCreateInputConnection(info: EditorInfo): InputConnection? {
+            val connection = super.onCreateInputConnection(info) ?: return null
+            return object : InputConnectionWrapper(connection, false) {
+                override fun setSelection(start: Int, end: Int): Boolean =
+                    if (likeBrowser && start != end) post { super.setSelection(start, end) } else super.setSelection(start, end)
+            }
+        }
+    }
+
+    lateinit var note: Field
     lateinit var search: EditText
     lateinit var send: EditText
     lateinit var log: TextView
@@ -33,7 +48,7 @@ class TestPage : Activity() {
             orientation = LinearLayout.VERTICAL
             fitsSystemWindows = true
         }
-        fun field(name: String, type: Int, action: Int) = EditText(this).also {
+        fun field(name: String, type: Int, action: Int) = Field(this).also {
             it.hint = name
             it.inputType = type
             it.imeOptions = action

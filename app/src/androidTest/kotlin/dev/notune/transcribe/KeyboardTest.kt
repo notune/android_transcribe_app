@@ -229,7 +229,14 @@ class KeyboardTest {
         Phone.find(R.string.cancel).click()
     }
 
-    @Test fun insertedTextCanBeSelected() {
+    @Test fun insertedTextCanBeSelected() = selectsInsertedText()
+
+    @Test fun insertedTextCanBeSelectedInABrowser() {
+        page.note.likeBrowser = true
+        selectsInsertedText()
+    }
+
+    private fun selectsInsertedText() {
         Phone.onMain { Phone.app.settings.selectInsertedText.value = true }
         focus(page.note)
         set(page.note, "Keep this.")
@@ -242,6 +249,11 @@ class KeyboardTest {
         Phone.find(R.string.key_backspace).click()
         waitForWords(page.note, 1)
         assertEquals("keep this " + Speech.words, Speech.plain(content(page.note)))
+        dictate()
+        waitForWords(page.note, 2)
+        Phone.onMain { page.note.selectAll() }
+        dictate()  // what the user selects is replaced
+        waitForWords(page.note, 1)
     }
 
     @Test fun cancelThrowsAway() {

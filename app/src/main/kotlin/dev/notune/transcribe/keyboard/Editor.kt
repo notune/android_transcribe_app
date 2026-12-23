@@ -17,9 +17,16 @@ internal class Editor(private val service: InputMethodService) {
     private var slide: Slide? = null
     private var slideOffset = 0
 
-    /** The selection moved: it is no longer the one we made. */
+    /** Whether the field has told that selection. Browsers first tell where the cursor was before it. */
+    private var ownSelectionSeen = false
+
     fun onSelectionChanged(start: Int, end: Int) {
-        if (ownSelection?.let { it.first != start || it.last != end } == true) ownSelection = null
+        val own = ownSelection ?: return
+        if (own.first == start && own.last == end) {
+            ownSelectionSeen = true
+        } else if (ownSelectionSeen) {
+            ownSelection = null  // it moved, so it is no longer the one we made
+        }
     }
 
     fun onNewField() {
@@ -40,7 +47,11 @@ internal class Editor(private val service: InputMethodService) {
                 val field = connection.getExtractedText(ExtractedTextRequest(), 0) ?: return true
                 val end = field.startOffset + field.selectionEnd
                 val start = end - fitted.length
-                if (start >= 0 && connection.setSelection(start, end)) ownSelection = IntRange(start, end)
+                if (start >= 0) {
+                    ownSelection = IntRange(start, end)
+                    ownSelectionSeen = false
+                    if (!connection.setSelection(start, end)) ownSelection = null
+                }
             }
             return true
         } finally {
@@ -53,7 +64,10 @@ internal class Editor(private val service: InputMethodService) {
         endSlide(delete = false)
         val selection = ownSelection ?: return
         ownSelection = null
-        service.currentInputConnection?.setSelection(selection.last, selection.last)
+        val connection = service.currentInputConnection ?: return
+        // Without word from the field, make sure that the user has not put the cursor elsewhere.
+        if (!ownSelectionSeen && connection.getSelectedText(0)?.length != selection.last - selection.first) return
+        connection.setSelection(selection.last, selection.last)
     }
 
     fun space() {
