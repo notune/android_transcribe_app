@@ -25,6 +25,7 @@
     <string name="notification_channel">Tâches en cours</string>
     <string name="state_listening">Parlez</string>
     <string name="state_transcribing">Transcription…</string>
+    <string name="state_leaving">Transcription, puis changement de clavier…</string>
     <string name="record">Enregistrer</string>
     <string name="stop_recording">Arrêter l’enregistrement</string>
     <string name="nothing_recognized">Rien n’a été reconnu</string>
@@ -185,6 +186,10 @@
     <string name="help_gboard_title">Gboard et Clavier Samsung</string>
     <string name="help_gboard">Leur touche micro ne fonctionne qu’avec la saisie vocale de Google ou de Samsung. Activez le clavier vocal et passez-y avec le symbole du clavier en bas de l’écran.</string>
     <string name="help_swiftkey">Désactivez la saisie vocale multimodale dans les paramètres de SwiftKey, sous « Saisie enrichie ». Si son micro n’ouvre toujours pas cette application, utilisez le clavier vocal.</string>
+    <string name="help_slide_title">Corriger rapidement le texte</string>
+    <string name="help_slide">Glissez sur la barre d’espace pour déplacer le curseur. Glissez de la touche d’effacement vers la gauche pour sélectionner des mots ; ils sont effacés quand vous relâchez.</string>
+    <string name="help_switch_title">Revenir à votre clavier</string>
+    <string name="help_switch">Si l’enregistrement est en cours, la touche clavier insère d’abord votre texte, puis change de clavier. Touchez-la deux fois rapidement pour changer sans le texte.</string>
     <string name="help_apps">Dans les applications et sur les sites web</string>
     <string name="help_panel_title">Boutons micro</string>
     <string name="help_panel">Touchez le micro d’une application ou du champ de recherche d’un site. Un petit panneau apparaît : parlez, puis touchez le gros bouton. Le texte arrive là où vous en avez besoin.</string>

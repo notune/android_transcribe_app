@@ -1,0 +1,5 @@
+Voice keyboard:
+• The key back to your keyboard first inserts your text and then switches. Tap it twice quickly to switch without the text
+• Slide along the space bar to move the cursor
+• Slide from the delete key to the left to delete words
+• With “Select inserted text”, the next dictation no longer replaces the last one in browsers

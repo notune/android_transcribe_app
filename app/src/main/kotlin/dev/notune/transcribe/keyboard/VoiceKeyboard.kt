@@ -8,12 +8,14 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
 import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import androidx.compose.ui.unit.dp
 import dev.notune.transcribe.app
 import dev.notune.transcribe.dictation.Dictation
 import dev.notune.transcribe.dictation.Dictation.Finished
@@ -26,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -53,10 +56,12 @@ open class VoiceKeyboard : InputMethodService() {
                 window = window.window,
                 onRecord = ::onRecord,
                 onCancel = ::onCancel,
-                onSwitch = ::switchAway,
+                onSwitch = ::onSwitch,
                 onSpace = editor::space,
                 onBackspace = editor::backspace,
                 onEnter = editor::enter,
+                spaceSlide = KeySlide(10.dp, editor::beginSlide, editor::slideCursor, editor::endSlide),
+                backspaceSlide = KeySlide(16.dp, editor::beginSlide, editor::slideDelete, editor::endSlide, onlyLeft = true),
                 onInsertPending = ::insertPending,
                 onDismissPending = { app.pendingText.take() },
                 onFix = ::openApp,
@@ -100,7 +105,7 @@ open class VoiceKeyboard : InputMethodService() {
         keys.missing.value = missing()
         if (shown) return
         shown = true
-        val busy = keys.dictation.value?.state?.value.let { it != null && it !is Finished }
+        val busy = watching?.isActive == true
         // Clears an old message, but not a recording that can still be saved.
         if (!busy && (keys.dictation.value?.state?.value as? Finished.Failed)?.canRetry != true) keys.dictation.value = null
         if (!busy && app.settings.recordOnOpen.value && keys.missing.value == null) record()
@@ -112,6 +117,8 @@ open class VoiceKeyboard : InputMethodService() {
         if (!shown) return
         shown = false
         keys.release()
+        keys.leaving.value = null  // the text could not be inserted now, so stay to offer it
+        editor.endSlide(delete = false)
         val dictation = keys.dictation.value ?: return
         if (dictation.state.value == State.Recording && !app.settings.recordWhenHidden.value) dictation.stop()
     }
@@ -123,6 +130,7 @@ open class VoiceKeyboard : InputMethodService() {
     }
 
     private fun onRecord() {
+        if (keys.leaving.value != null) return
         val dictation = keys.dictation.value
         when (val state = dictation?.state?.value) {
             State.Recording -> dictation.stop()
@@ -157,20 +165,61 @@ open class VoiceKeyboard : InputMethodService() {
         watching?.cancel()
         watching = scope.launch {
             val result = dictation.await()
-            DictationService.stop()
-            window.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            if (result is Finished.Text) {
-                val sameField = shown && field == target
-                if (!sameField || !editor.insert(result.text, app.settings.selectInsertedText.value)) {
-                    app.pendingText.add(result.text)
+            // The second tap of a double tap must not land on the other keyboard.
+            keys.leaving.value?.let { delay(it + DOUBLE_TAP - SystemClock.uptimeMillis()) }
+            onDictationOver()
+            val leaving = keys.leaving.value != null
+            keys.leaving.value = null
+            when (result) {
+                is Finished.Text -> {
+                    val sameField = shown && field == target
+                    // The other keyboard would replace a selected text with the first letter typed.
+                    val select = app.settings.selectInsertedText.value && !leaving
+                    if (!sameField || !editor.insert(result.text, select)) {
+                        app.pendingText.add(result.text)  // and stay, because it is offered here
+                    } else if (leaving) {
+                        switchAway()
+                    }
                 }
+                Finished.Nothing -> if (leaving) switchAway()
+                Finished.Cancelled, is Finished.Failed -> Unit
             }
         }
+    }
+
+    private fun onDictationOver() {
+        DictationService.stop()
+        window.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     private fun onCancel() {
         keys.dictation.value?.cancel()
         keys.dictation.value = null
+        keys.leaving.value = null
+    }
+
+    /**
+     * Goes to the other keyboard once the text of a running dictation is inserted.
+     * A double tap goes there without the text. A later second tap goes there at
+     * once too, but the text is kept.
+     */
+    private fun onSwitch() {
+        val dictation = keys.dictation.value
+        if (dictation == null || watching?.isActive != true) return switchAway()
+        val now = SystemClock.uptimeMillis()
+        val asked = keys.leaving.value
+        if (asked == null) {
+            keys.leaving.value = now
+            dictation.stop()
+            return
+        }
+        if (now - asked < DOUBLE_TAP) {
+            watching?.cancel()
+            onCancel()
+            onDictationOver()
+        }
+        keys.leaving.value = null
+        switchAway()
     }
 
     private fun insertPending() {
@@ -180,9 +229,6 @@ open class VoiceKeyboard : InputMethodService() {
 
     /** To the keyboard used before, or to any other; if there is none, at least out of the way. */
     private fun switchAway() {
-        val dictation = keys.dictation.value
-        if (dictation?.state?.value == State.Recording) dictation.stop()
-
         val manager = getSystemService(InputMethodManager::class.java)
         if (Build.VERSION.SDK_INT >= 28) {
             if (switchToPreviousInputMethod() || switchToNextInputMethod(false)) return
@@ -237,7 +283,7 @@ open class VoiceKeyboard : InputMethodService() {
     override fun onDestroy() {
         // The text of a running dictation is kept, wherever the keyboard goes.
         val dictation = keys.dictation.value
-        if (dictation != null && dictation.state.value !is Finished) {
+        if (dictation != null && watching?.isActive == true) {
             val app = app
             if (dictation.state.value == State.Recording) dictation.stop()
             DictationService.start(app, recording = false)  // Android soon freezes apps without one
@@ -249,5 +295,10 @@ open class VoiceKeyboard : InputMethodService() {
         scope.cancel()
         host.destroy()
         super.onDestroy()
+    }
+
+    private companion object {
+        /** Milliseconds from the first tap to the second. */
+        const val DOUBLE_TAP = 400L
     }
 }

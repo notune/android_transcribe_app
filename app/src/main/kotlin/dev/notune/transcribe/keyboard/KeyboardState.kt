@@ -15,6 +15,9 @@ class KeyboardState {
     val missing = MutableStateFlow<Missing?>(null)
     val enterAction = MutableStateFlow<Int?>(null)
 
+    /** When the user asked for the other keyboard, while the text for this one is still on its way. */
+    val leaving = MutableStateFlow<Long?>(null)
+
     /** The key that a remote control points at, or null without one. */
     val pointed = MutableStateFlow<Key?>(null)
 

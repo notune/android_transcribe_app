@@ -1,11 +1,14 @@
 package dev.notune.transcribe.keyboard
 
 import android.content.res.Configuration
+import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.view.Window
 import android.view.inputmethod.EditorInfo
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
@@ -27,6 +30,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -42,8 +46,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -75,11 +81,25 @@ import dev.notune.transcribe.ui.RecordButton
 import dev.notune.transcribe.ui.Waveform
 import dev.notune.transcribe.ui.isAppDark
 import dev.notune.transcribe.ui.message
+import kotlin.math.abs
+import kotlin.math.sign
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 private val idle = MutableStateFlow<State?>(null)
+
+/** What a key does when the finger slides to the side instead of tapping. */
+internal class KeySlide(
+    val step: Dp,
+    val onBegin: () -> Unit,
+    /** Steps to the right, negative to the left. Returns whether they changed anything. */
+    val onSteps: (Int) -> Boolean,
+    /** With false when the slide was broken off, for example by an incoming call. */
+    val onEnd: (Boolean) -> Unit,
+    val onlyLeft: Boolean = false,
+)
 
 @Composable
 internal fun Keyboard(
@@ -91,6 +111,8 @@ internal fun Keyboard(
     onSpace: () -> Unit,
     onBackspace: () -> Unit,
     onEnter: () -> Unit,
+    spaceSlide: KeySlide,
+    backspaceSlide: KeySlide,
     onInsertPending: () -> Unit,
     onDismissPending: () -> Unit,
     onFix: () -> Unit,
@@ -101,6 +123,7 @@ internal fun Keyboard(
     val missing by state.missing.collectAsStateWithLifecycle()
     val action by state.enterAction.collectAsStateWithLifecycle()
     val pointed by state.pointed.collectAsStateWithLifecycle()
+    val leaving by state.leaving.collectAsStateWithLifecycle()
     val recording = now == State.Recording
     val busy = now == State.Transcribing
 
@@ -133,11 +156,18 @@ internal fun Keyboard(
 
     @Composable
     fun KeyFor(key: Key, @DrawableRes icon: Int, label: String, modifier: Modifier, enabled: Boolean = true, accent: Boolean = false) =
-        KeyButton(state, key, icon, label, modifier, enabled, accent, highlighted = pointed == key)
+        KeyButton(
+            state, key, icon, label, modifier, enabled, accent, highlighted = pointed == key,
+            slide = when (key) {
+                Key.SPACE -> spaceSlide
+                Key.BACKSPACE -> backspaceSlide
+                else -> null
+            },
+        )
 
     @Composable
     fun Status(modifier: Modifier) = StatusLine(
-        dictation, now, pending, missing, highlighted = pointed == Key.OFFER, onInsertPending, onDismissPending, onFix, modifier,
+        dictation, now, leaving != null, pending, missing, highlighted = pointed == Key.OFFER, onInsertPending, onDismissPending, onFix, modifier,
     )
 
     @Composable
@@ -218,6 +248,7 @@ internal fun Keyboard(
 private fun StatusLine(
     dictation: Dictation?,
     now: State?,
+    leaving: Boolean,
     pending: String?,
     missing: KeyboardState.Missing?,
     highlighted: Boolean,
@@ -228,7 +259,7 @@ private fun StatusLine(
 ) = Box(modifier.padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
     when {
         now == State.Recording && dictation != null -> Waveform(dictation.level, active = true, Modifier.widthIn(max = 420.dp).fillMaxSize())
-        now == State.Transcribing -> Message(stringResource(R.string.state_transcribing))
+        now == State.Transcribing -> Message(stringResource(if (leaving) R.string.state_leaving else R.string.state_transcribing))
         pending != null -> Offer(
             stringResource(R.string.insert_pending, pending.replace('\n', ' ')), highlighted, onInsertPending, onDismissPending,
         )
@@ -272,7 +303,7 @@ private fun Offer(text: String, highlighted: Boolean, onClick: () -> Unit, onDis
     }
 }
 
-/** A key. Backspace and space repeat while held. */
+/** A key. With a [slide], it also repeats while held. */
 @Composable
 private fun KeyButton(
     state: KeyboardState,
@@ -283,12 +314,16 @@ private fun KeyButton(
     enabled: Boolean,
     accent: Boolean,
     highlighted: Boolean,
+    slide: KeySlide?,
 ) {
     val view = LocalView.current
     val scope = rememberCoroutineScope()
     val interactions = remember { MutableInteractionSource() }
     val isEnabled by rememberUpdatedState(enabled)
-    val repeats = key == Key.BACKSPACE || key == Key.SPACE
+    fun down(at: Offset) = PressInteraction.Press(at).also {
+        interactions.tryEmit(it)
+        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+    }
     Surface(
         modifier
             .alpha(if (enabled) 1f else 0.38f)
@@ -301,31 +336,30 @@ private fun KeyButton(
                     isEnabled
                 }
             }
+            // Next to the edge of the screen, a slide would otherwise be the gesture for going back.
+            .then(if (slide != null) Modifier.systemGestureExclusion() else Modifier)
             .pointerInput(key) {
-                detectTapGestures(
-                    onPress = { offset ->
-                        if (!isEnabled) return@detectTapGestures
-                        val press = PressInteraction.Press(offset)
-                        interactions.tryEmit(press)
-                        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                        if (repeats) {
-                            state.press(key)
-                            val turn = state.releases
-                            val repeating = scope.launch {
-                                delay(REPEAT_AFTER)
-                                while (state.releases == turn) {
-                                    state.press(key)
-                                    delay(REPEAT_EVERY)
-                                }
-                            }
-                            tryAwaitRelease()
-                            repeating.cancel()
-                        } else if (tryAwaitRelease() && isEnabled) {
-                            state.press(key)
-                        }
-                        interactions.tryEmit(PressInteraction.Release(press))
-                    },
-                )
+                if (slide != null) {
+                    detectTapHoldOrSlide(
+                        slide, scope,
+                        onDown = ::down,
+                        onPress = { state.press(key) },
+                        onStep = {
+                            if (Build.VERSION.SDK_INT >= 27) view.performHapticFeedback(HapticFeedbackConstants.TEXT_HANDLE_MOVE)
+                        },
+                        onUp = { interactions.tryEmit(PressInteraction.Release(it)) },
+                        releases = { state.releases },
+                    )
+                } else {
+                    detectTapGestures(
+                        onPress = { offset ->
+                            if (!isEnabled) return@detectTapGestures
+                            val press = down(offset)
+                            if (tryAwaitRelease() && isEnabled) state.press(key)
+                            interactions.tryEmit(PressInteraction.Release(press))
+                        },
+                    )
+                }
             },
         shape = RoundedCornerShape(16.dp),
         color = if (accent) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -335,6 +369,71 @@ private fun KeyButton(
         Box(Modifier.fillMaxSize().indication(interactions, ripple()), contentAlignment = Alignment.Center) { AppIcon(icon) }
     }
 }
+
+/**
+ * For the keys that do three things: a tap presses once, holding repeats, and
+ * a finger that moves to the side slides. So a press only counts when the
+ * finger is up again, or a slide would begin with a space or a lost letter.
+ */
+private suspend fun PointerInputScope.detectTapHoldOrSlide(
+    slide: KeySlide,
+    scope: CoroutineScope,
+    onDown: (Offset) -> PressInteraction.Press,
+    onPress: () -> Unit,
+    onStep: () -> Unit,
+    onUp: (PressInteraction.Press) -> Unit,
+    releases: () -> Int,
+) = awaitEachGesture {
+    val down = awaitFirstDown()
+    val press = onDown(down.position)
+    var held = false
+    var moved = 0f
+    val turn = releases()
+    val holding = scope.launch {
+        delay(REPEAT_AFTER)
+        if (abs(moved) >= viewConfiguration.touchSlop) return@launch  // a slow slide, not a hold
+        held = true
+        while (releases() == turn) {
+            onPress()
+            delay(REPEAT_EVERY)
+        }
+    }
+    var sliding = false
+    var origin = 0f
+    var steps = 0
+    var completed = false
+    try {
+        while (true) {
+            val finger = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+            if (finger == null || finger.isConsumed || releases() != turn) break  // broken off
+            if (!finger.pressed) {
+                completed = true
+                break
+            }
+            finger.consume()
+            if (held) continue
+            moved = finger.position.x - down.position.x
+            if (!sliding && (if (slide.onlyLeft) -moved else abs(moved)) >= SLIDE_AFTER.toPx()) {
+                sliding = true
+                holding.cancel()
+                origin = down.position.x + sign(moved) * (SLIDE_AFTER - slide.step).toPx()  // this is the first step
+                slide.onBegin()
+            }
+            if (sliding) {
+                val now = ((finger.position.x - origin) / slide.step.toPx()).toInt()
+                if (now != steps && slide.onSteps(now - steps)) onStep()
+                steps = now
+            }
+        }
+    } finally {
+        holding.cancel()
+        if (sliding) slide.onEnd(completed) else if (completed && !held) onPress()
+        onUp(press)
+    }
+}
+
+/** Fingers tremble; a tap that moves less than this is still a tap. */
+private val SLIDE_AFTER = 16.dp
 
 private const val REPEAT_AFTER = 400L
 private const val REPEAT_EVERY = 50L

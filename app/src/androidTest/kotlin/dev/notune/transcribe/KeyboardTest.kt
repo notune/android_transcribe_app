@@ -105,6 +105,53 @@ class KeyboardTest {
         assertTrue(content(page.note).takeLast(5) == "     ")
     }
 
+    /** Slides from the middle of a key to the side, by a part of the width of the screen. */
+    private fun slide(key: Int, by: Float, whileDown: () -> Unit = {}) {
+        val from = Phone.find(key).visibleCenter
+        val x = from.x.toFloat()
+        val finger = Finger(x, from.y.toFloat())
+        val target = x + by * Phone.device.displayWidth
+        for (i in 1..20) finger.moveTo(x + (target - x) * i / 20)
+        whileDown()
+        finger.up()
+    }
+
+    @Test fun slidingOnSpaceMovesTheCursor() {
+        focus(page.note)
+        val text = "One 👩‍👩‍👧 two " + "three ".repeat(10)
+        set(page.note, text)
+        slide(R.string.key_space, -0.2f)
+        Phone.waitUntil("cursor moved to the left") { Phone.onMain { page.note.selectionStart < text.length } }
+        val moved = text.length - Phone.onMain { page.note.selectionStart }
+        assertTrue("moved: $moved", moved in 4..15)
+        assertEquals("no space was typed", text, content(page.note))
+        slide(R.string.key_space, 0.45f)
+        Phone.waitUntil("back at the end") { Phone.onMain { page.note.selectionStart == text.length } }
+        Phone.find(R.string.key_space).click()
+        Phone.waitUntil("a tap is still a space") { content(page.note) == "$text " }
+
+        set(page.note, "A👩‍👩‍👧B", 1)
+        slide(R.string.key_space, 0.045f)  // the first step
+        Thread.sleep(500)
+        assertEquals("over the whole emoji", content(page.note).length - 1, Phone.onMain { page.note.selectionStart })
+    }
+
+    @Test fun slidingFromBackspaceDeletesWords() {
+        focus(page.note)
+        val text = "Keep this. " + "word ".repeat(40)
+        set(page.note, text)
+        slide(R.string.key_backspace, -0.3f) {
+            Phone.waitUntil("words are selected") { Phone.onMain { page.note.selectionStart < page.note.selectionEnd } }
+            assertEquals("nothing is deleted yet", text, content(page.note))
+        }
+        Phone.waitUntil("words deleted") { content(page.note).length < text.length }
+        val left = content(page.note)
+        assertTrue("whole words: $left", left.startsWith("Keep this. ") && left.endsWith("word "))
+        assertEquals(left.length, Phone.onMain { page.note.selectionEnd })
+        Phone.find(R.string.key_backspace).click()
+        Phone.waitUntil("a tap still deletes one letter") { content(page.note) == left.dropLast(1) }
+    }
+
     @Test fun enterDoesWhatTheFieldExpects() {
         focus(page.search)
         Phone.find(R.string.key_search).click()
@@ -182,7 +229,14 @@ class KeyboardTest {
         Phone.find(R.string.cancel).click()
     }
 
-    @Test fun insertedTextCanBeSelected() {
+    @Test fun insertedTextCanBeSelected() = selectsInsertedText()
+
+    @Test fun insertedTextCanBeSelectedInABrowser() {
+        page.note.likeBrowser = true
+        selectsInsertedText()
+    }
+
+    private fun selectsInsertedText() {
         Phone.onMain { Phone.app.settings.selectInsertedText.value = true }
         focus(page.note)
         set(page.note, "Keep this.")
@@ -195,6 +249,11 @@ class KeyboardTest {
         Phone.find(R.string.key_backspace).click()
         waitForWords(page.note, 1)
         assertEquals("keep this " + Speech.words, Speech.plain(content(page.note)))
+        dictate()
+        waitForWords(page.note, 2)
+        Phone.onMain { page.note.selectAll() }
+        dictate()  // what the user selects is replaced
+        waitForWords(page.note, 1)
     }
 
     @Test fun cancelThrowsAway() {
@@ -230,6 +289,40 @@ class KeyboardTest {
             Phone.shell("settings get secure default_input_method").trim() != Phone.keyboard || !Phone.isShown(Phone.text(R.string.key_space)) ||
                 !Phone.onMain { page.hasWindowFocus() }
         }
+        Phone.device.pressBack()
+    }
+
+    private fun isDefault() = Phone.shell("settings get secure default_input_method").trim() == Phone.keyboard
+
+    @Test fun switchKeyInsertsTheTextFirst() {
+        Phone.onMain { Phone.app.settings.selectInsertedText.value = true }
+        focus(page.note)
+        Phone.find(R.string.record).click()
+        Phone.waitUntil("recording") { Speech.running.get() == 1 }
+        Thread.sleep(3000)
+        Phone.find(R.string.key_switch).click()
+        waitForWords(page.note)
+        assertEquals(Speech.words, Speech.plain(content(page.note)))
+        Phone.waitUntil("another keyboard or the picker") { !isDefault() || !Phone.onMain { page.hasWindowFocus() } }
+        assertEquals("the next letter must not replace the text", Phone.onMain { page.note.selectionStart }, Phone.onMain { page.note.selectionEnd })
+        assertEquals(null, Phone.app.pendingText.text.value)
+        Phone.device.pressBack()
+    }
+
+    @Test fun doubleTapOnTheSwitchKeyLeavesWithoutTheText() {
+        focus(page.note)
+        Phone.find(R.string.record).click()
+        Phone.waitUntil("recording") { Speech.running.get() == 1 }
+        Thread.sleep(3000)
+        val key = Phone.find(R.string.key_switch).visibleCenter
+        repeat(2) {
+            Finger(key.x.toFloat(), key.y.toFloat()).up()
+            Thread.sleep(80)
+        }
+        Phone.waitUntil("another keyboard or the picker", 5) { !isDefault() || !Phone.onMain { page.hasWindowFocus() } }
+        Thread.sleep(3000)
+        assertEquals("", content(page.note))
+        assertEquals(null, Phone.app.pendingText.text.value)
         Phone.device.pressBack()
     }
 

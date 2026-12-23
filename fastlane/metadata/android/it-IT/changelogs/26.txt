@@ -1,0 +1,5 @@
+Tastiera vocale:
+• Il tasto per tornare alla tua tastiera prima inserisce il testo e poi cambia. Toccalo due volte velocemente per cambiare senza il testo
+• Scorri sulla barra spaziatrice per spostare il cursore
+• Scorri dal tasto di cancellazione verso sinistra per cancellare le parole
+• Con “Seleziona il testo inserito”, nei browser la dettatura successiva non sostituisce più la precedente

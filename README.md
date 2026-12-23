@@ -26,7 +26,7 @@ height="80">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%2
 ## What it does
 
 - **Voice input in any app**: a small panel for the microphone button of keyboards, apps and websites
-- **Voice keyboard** with a large record button, space, enter, backspace and a key back to the previous keyboard
+- **Voice keyboard** with a large record button, space, enter, backspace and a key back to the previous keyboard. Slide along the space bar to move the cursor, and from backspace to the left to delete words.
 - **Speech recognition service** for apps that use Android's `SpeechRecognizer`
 - **Live subtitles** for videos, podcasts and other sound (Android 10 and newer)
 - **Text from audio and video files**, also from recordings that last for hours

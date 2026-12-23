@@ -25,6 +25,7 @@
     <string name="notification_channel">Running tasks</string>
     <string name="state_listening">Speak now</string>
     <string name="state_transcribing">Writing it down…</string>
+    <string name="state_leaving">Writing it down, then switching keyboard…</string>
     <string name="record">Record</string>
     <string name="stop_recording">Stop recording</string>
     <string name="nothing_recognized">Nothing recognized</string>
@@ -187,6 +188,10 @@
     <string name="help_gboard">Their microphone key only works with the voice input of Google or Samsung. Turn on the voice keyboard and switch to it with the keyboard symbol at the bottom edge of the screen.</string>
     <string name="help_swiftkey_title" translatable="false">Microsoft SwiftKey</string>
     <string name="help_swiftkey">Turn off “Multi-modal voice typing” in SwiftKey’s settings under “Rich input”. If its microphone still does not open this app, use the voice keyboard instead.</string>
+    <string name="help_slide_title">Correct text quickly</string>
+    <string name="help_slide">Slide along the space bar to move the cursor. Slide from the delete key to the left to select words; they are deleted when you let go.</string>
+    <string name="help_switch_title">Back to your keyboard</string>
+    <string name="help_switch">If you are still speaking, the keyboard key first inserts your text and then switches. Tap it twice quickly to switch without the text.</string>
     <string name="help_apps">In apps and on websites</string>
     <string name="help_panel_title">Microphone buttons</string>
     <string name="help_panel">Tap the microphone in an app or in the search box of a website. A small panel slides up: speak, then tap the big button. The text lands where you need it.</string>

@@ -25,6 +25,7 @@
     <string name="notification_channel">Laufende Aufgaben</string>
     <string name="state_listening">Jetzt sprechen</string>
     <string name="state_transcribing">Wird aufgeschrieben…</string>
+    <string name="state_leaving">Wird aufgeschrieben, dann wechselt die Tastatur…</string>
     <string name="record">Aufnehmen</string>
     <string name="stop_recording">Aufnahme beenden</string>
     <string name="nothing_recognized">Nichts erkannt</string>
@@ -185,6 +186,10 @@
     <string name="help_gboard_title">Gboard und Samsung-Tastatur</string>
     <string name="help_gboard">Ihre Mikrofontaste funktioniert nur mit der Spracheingabe von Google oder Samsung. Schalte die Sprachtastatur ein und wechsle mit dem Tastatursymbol am unteren Bildschirmrand zu ihr.</string>
     <string name="help_swiftkey">Schalte in den SwiftKey-Einstellungen unter „Rich Input“ die multimodale Spracheingabe aus. Öffnet das Mikrofon diese App dann immer noch nicht, benutze stattdessen die Sprachtastatur.</string>
+    <string name="help_slide_title">Text schnell korrigieren</string>
+    <string name="help_slide">Wische über die Leertaste, um den Cursor zu bewegen. Wische von der Löschtaste nach links, um Wörter auszuwählen; beim Loslassen werden sie gelöscht.</string>
+    <string name="help_switch_title">Zurück zu deiner Tastatur</string>
+    <string name="help_switch">Wenn die Aufnahme noch läuft, fügt die Tastaturtaste erst deinen Text ein und wechselt dann. Tippe zweimal schnell darauf, um ohne den Text zu wechseln.</string>
     <string name="help_apps">In Apps und auf Websites</string>
     <string name="help_panel_title">Mikrofon-Knöpfe</string>
     <string name="help_panel">Tippe auf das Mikrofon in einer App oder im Suchfeld einer Website. Ein kleines Fenster schiebt sich herein: Sprich und tippe dann auf den großen Knopf. Der Text landet da, wo du ihn brauchst.</string>

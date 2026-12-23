@@ -1,0 +1,5 @@
+Sprachtastatur:
+• Die Taste zurück zu deiner Tastatur fügt erst deinen Text ein und wechselt dann. Tippe zweimal schnell darauf, um ohne den Text zu wechseln
+• Wische über die Leertaste, um den Cursor zu bewegen
+• Wische von der Löschtaste nach links, um Wörter zu löschen
+• Mit „Eingefügten Text markieren“ ersetzt das nächste Diktat in Browsern nicht mehr das letzte

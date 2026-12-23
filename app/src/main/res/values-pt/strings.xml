@@ -25,6 +25,7 @@
     <string name="notification_channel">Tarefas em andamento</string>
     <string name="state_listening">Fale agora</string>
     <string name="state_transcribing">Transcrevendo…</string>
+    <string name="state_leaving">Transcrevendo, depois troca de teclado…</string>
     <string name="record">Gravar</string>
     <string name="stop_recording">Parar a gravação</string>
     <string name="nothing_recognized">Nada foi reconhecido</string>
@@ -185,6 +186,10 @@
     <string name="help_gboard_title">Gboard e Teclado Samsung</string>
     <string name="help_gboard">A tecla de microfone deles só funciona com a entrada de voz do Google ou da Samsung. Ative o teclado de voz e mude para ele com o símbolo de teclado na borda inferior da tela.</string>
     <string name="help_swiftkey">Desative a digitação por voz multimodal nas configurações do SwiftKey, em “Entrada avançada”. Se o microfone dele ainda não abrir este app, use o teclado de voz.</string>
+    <string name="help_slide_title">Corrigir o texto rapidamente</string>
+    <string name="help_slide">Deslize o dedo pela barra de espaço para mover o cursor. Deslize da tecla de apagar para a esquerda para selecionar palavras; elas são apagadas quando você solta.</string>
+    <string name="help_switch_title">Voltar ao seu teclado</string>
+    <string name="help_switch">Se ainda estiver gravando, a tecla de teclado primeiro insere seu texto e depois troca. Toque nela duas vezes rapidamente para trocar sem o texto.</string>
     <string name="help_apps">Em apps e sites</string>
     <string name="help_panel_title">Botões de microfone</string>
     <string name="help_panel">Toque no microfone de um app ou da caixa de busca de um site. Um pequeno painel aparece: fale e toque no botão grande. O texto vai para onde você precisa.</string>

@@ -36,6 +36,11 @@ fun HelpScreen(activity: MainActivity) = ScrollScreen(stringResource(R.string.he
         )
     }
     SectionCard {
+        SectionTitle(stringResource(R.string.voice_keyboard))
+        Topic(R.string.help_slide_title, R.string.help_slide)
+        Topic(R.string.help_switch_title, R.string.help_switch)
+    }
+    SectionCard {
         SectionTitle(stringResource(R.string.help_apps))
         Topic(R.string.help_panel_title, R.string.help_panel)
         Topic(R.string.help_service_title, R.string.help_service)
