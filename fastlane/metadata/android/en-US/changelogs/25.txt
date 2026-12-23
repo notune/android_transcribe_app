@@ -1,0 +1,3 @@
+Live subtitles:
+• With Nemotron 3.5 Streaming, the text no longer stops when people keep talking without a pause
+• After you allow them to appear above other apps, you can start them right away

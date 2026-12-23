@@ -1,0 +1,3 @@
+Live-Untertitel:
+• Mit Nemotron 3.5 Streaming bleibt der Text nicht mehr stehen, wenn ohne Pause gesprochen wird
+• Nachdem du die Anzeige über anderen Apps erlaubt hast, kannst du sie sofort starten
