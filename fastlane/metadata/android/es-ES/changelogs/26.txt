@@ -1,0 +1,5 @@
+Teclado de voz:
+• La tecla para volver a tu teclado primero inserta tu texto y luego cambia. Tócala dos veces rápidamente para cambiar sin el texto
+• Desliza el dedo por la barra espaciadora para mover el cursor
+• Desliza desde la tecla de borrar hacia la izquierda para borrar palabras
+• Con «Seleccionar el texto insertado», el siguiente dictado ya no reemplaza al anterior en los navegadores

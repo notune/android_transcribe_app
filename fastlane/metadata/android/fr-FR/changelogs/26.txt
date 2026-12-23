@@ -1,0 +1,5 @@
+Clavier vocal :
+• La touche de retour à votre clavier insère d’abord votre texte, puis change de clavier. Touchez-la deux fois rapidement pour changer sans le texte
+• Glissez sur la barre d’espace pour déplacer le curseur
+• Glissez de la touche d’effacement vers la gauche pour effacer des mots
+• Avec « Sélectionner le texte inséré », la dictée suivante ne remplace plus la précédente dans les navigateurs

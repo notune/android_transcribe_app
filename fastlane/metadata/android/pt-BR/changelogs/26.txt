@@ -1,0 +1,5 @@
+Teclado de voz:
+• A tecla para voltar ao seu teclado primeiro insere seu texto e depois troca. Toque nela duas vezes rapidamente para trocar sem o texto
+• Deslize o dedo pela barra de espaço para mover o cursor
+• Deslize da tecla de apagar para a esquerda para apagar palavras
+• Com “Selecionar o texto inserido”, o próximo ditado não substitui mais o anterior nos navegadores
