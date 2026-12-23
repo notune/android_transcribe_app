@@ -25,6 +25,7 @@
     <string name="notification_channel">Attività in corso</string>
     <string name="state_listening">Parla ora</string>
     <string name="state_transcribing">Trascrizione…</string>
+    <string name="state_leaving">Trascrizione, poi cambio di tastiera…</string>
     <string name="record">Registra</string>
     <string name="stop_recording">Interrompi la registrazione</string>
     <string name="nothing_recognized">Non è stato riconosciuto nulla</string>
@@ -185,6 +186,10 @@
     <string name="help_gboard_title">Gboard e Tastiera Samsung</string>
     <string name="help_gboard">Il loro tasto del microfono funziona solo con l’input vocale di Google o Samsung. Attiva la tastiera vocale e passa a questa con il simbolo della tastiera sul bordo inferiore dello schermo.</string>
     <string name="help_swiftkey">Disattiva la digitazione vocale multimodale nelle impostazioni di SwiftKey, in “Input avanzato”. Se il suo microfono non apre ancora questa app, usa la tastiera vocale.</string>
+    <string name="help_slide_title">Correggere il testo in fretta</string>
+    <string name="help_slide">Scorri sulla barra spaziatrice per spostare il cursore. Scorri dal tasto di cancellazione verso sinistra per selezionare le parole; vengono cancellate quando sollevi il dito.</string>
+    <string name="help_switch_title">Tornare alla tua tastiera</string>
+    <string name="help_switch">Se stai ancora registrando, il tasto della tastiera prima inserisce il testo e poi cambia. Toccalo due volte velocemente per cambiare senza il testo.</string>
     <string name="help_apps">Nelle app e sui siti web</string>
     <string name="help_panel_title">Pulsanti del microfono</string>
     <string name="help_panel">Tocca il microfono in un’app o nella casella di ricerca di un sito. Compare un piccolo pannello: parla, poi tocca il pulsante grande. Il testo arriva dove ti serve.</string>

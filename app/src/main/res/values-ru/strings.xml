@@ -25,6 +25,7 @@
     <string name="notification_channel">Текущие задачи</string>
     <string name="state_listening">Говорите</string>
     <string name="state_transcribing">Распознавание…</string>
+    <string name="state_leaving">Распознавание, затем смена клавиатуры…</string>
     <string name="record">Записать</string>
     <string name="stop_recording">Остановить запись</string>
     <string name="nothing_recognized">Ничего не распознано</string>
@@ -185,6 +186,10 @@
     <string name="help_gboard_title">Gboard и клавиатура Samsung</string>
     <string name="help_gboard">Их клавиша микрофона работает только с голосовым вводом Google или Samsung. Включите голосовую клавиатуру и переключайтесь на неё значком клавиатуры у нижнего края экрана.</string>
     <string name="help_swiftkey">Отключите многорежимный голосовой ввод в настройках SwiftKey, в разделе расширенного ввода. Если микрофон всё равно не открывает это приложение, используйте голосовую клавиатуру.</string>
+    <string name="help_slide_title">Быстрое исправление текста</string>
+    <string name="help_slide">Проведите по пробелу, чтобы переместить курсор. Проведите от клавиши стирания влево, чтобы выделить слова; они удалятся, когда вы отпустите палец.</string>
+    <string name="help_switch_title">Назад к вашей клавиатуре</string>
+    <string name="help_switch">Если запись ещё идёт, клавиша с клавиатурой сначала вставит текст, а затем переключит. Быстро нажмите её дважды, чтобы переключиться без текста.</string>
     <string name="help_apps">В приложениях и на сайтах</string>
     <string name="help_panel_title">Кнопки микрофона</string>
     <string name="help_panel">Нажмите на микрофон в приложении или в строке поиска на сайте. Появится небольшая панель: говорите, затем нажмите большую кнопку. Текст окажется там, где нужно.</string>

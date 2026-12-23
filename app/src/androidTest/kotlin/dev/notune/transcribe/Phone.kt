@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
@@ -12,9 +14,33 @@ import androidx.test.uiautomator.Until
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 
+/** A finger on the screen. UiAutomator's own gestures cannot stop in the middle. */
+class Finger(private var x: Float, private val y: Float) {
+    private val start = SystemClock.uptimeMillis()
+
+    init {
+        send(MotionEvent.ACTION_DOWN)
+    }
+
+    private fun send(action: Int) {
+        val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, x, y, 0)
+        event.source = InputDevice.SOURCE_TOUCHSCREEN
+        Phone.instrumentation.uiAutomation.injectInputEvent(event, true)
+        event.recycle()
+    }
+
+    fun moveTo(x: Float) {
+        this.x = x
+        send(MotionEvent.ACTION_MOVE)
+        SystemClock.sleep(10)
+    }
+
+    fun up() = send(MotionEvent.ACTION_UP)
+}
+
 /** What tests do with the phone. */
 object Phone {
-    private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
+    internal val instrumentation get() = InstrumentationRegistry.getInstrumentation()
     val context: Context get() = instrumentation.targetContext
     val app: App get() = context.app
     val device: UiDevice get() = UiDevice.getInstance(instrumentation)
