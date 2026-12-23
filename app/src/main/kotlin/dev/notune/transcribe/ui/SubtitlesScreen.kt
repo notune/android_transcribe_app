@@ -34,7 +34,7 @@ fun SubtitlesScreen(activity: MainActivity) = ScrollScreen(stringResource(R.stri
     }
     val running by SubtitleService.running.collectAsStateWithLifecycle()
     val failed by SubtitleService.failed.collectAsStateWithLifecycle()
-    activity.setup  // read again whenever the user comes back from the settings
+    val setup = activity.setup  // checked again whenever the user comes back from the settings
 
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val data = result.data
@@ -55,16 +55,15 @@ fun SubtitlesScreen(activity: MainActivity) = ScrollScreen(stringResource(R.stri
 
     SectionCard {
         Column(Modifier.padding(20.dp, 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            val mayOverlay = Settings.canDrawOverlays(activity)
             Text(stringResource(R.string.subtitles_intro), style = MaterialTheme.typography.bodyLarge)
             if (failed) Text(stringResource(R.string.subtitles_failed), color = MaterialTheme.colorScheme.error)
             when {
                 running -> IconTextButton(stringResource(R.string.stop_subtitles), R.drawable.ic_stop, { SubtitleService.stop(activity) })
-                SetupStep.MODEL in activity.setup?.missing.orEmpty() -> {
+                SetupStep.MODEL in setup?.missing.orEmpty() -> {
                     Text(stringResource(R.string.problem_no_model))
                     IconTextButton(stringResource(R.string.add_model), R.drawable.ic_add, { activity.open(MainActivity.SCREEN_MODELS) })
                 }
-                !mayOverlay -> {
+                setup?.mayOverlay == false -> {
                     Text(stringResource(R.string.subtitles_overlay), style = MaterialTheme.typography.bodyMedium)
                     IconTextButton(stringResource(R.string.subtitles_allow_overlay), R.drawable.ic_open_in_new, {
                         activity.openSystem(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.fromParts("package", activity.packageName, null)))

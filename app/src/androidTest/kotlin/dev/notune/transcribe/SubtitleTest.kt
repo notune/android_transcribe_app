@@ -140,3 +140,28 @@ class SubtitleTest {
         Phone.waitUntil("stopped") { !SubtitleService.running.value }
     }
 }
+
+/** What the subtitles need before they can start. */
+class SubtitlePermissionTest {
+    private fun allow(yes: Boolean) = Phone.shell("appops set ${Phone.context.packageName} SYSTEM_ALERT_WINDOW ${if (yes) "allow" else "deny"}")
+
+    @After fun allowAgain() {
+        allow(true)
+        Phone.device.pressHome()
+    }
+
+    @Test fun startIsOfferedRightAfterAllowing() {
+        assumeTrue(Build.VERSION.SDK_INT >= 29)
+        Phone.reset()
+        allow(false)
+        Phone.context.startActivity(
+            Intent(Phone.context, MainActivity::class.java).putExtra(MainActivity.EXTRA_SCREEN, MainActivity.SCREEN_SUBTITLES)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        )
+        Phone.find(R.string.subtitles_allow_overlay).click()
+        assertTrue("no settings: " + Phone.screen(), Phone.device.wait(Until.hasObject(By.pkg("com.android.settings")), 10_000))
+        allow(true)
+        Phone.device.pressBack()
+        Phone.find(R.string.start_subtitles)
+    }
+}

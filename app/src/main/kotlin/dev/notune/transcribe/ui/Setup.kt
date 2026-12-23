@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.provider.Settings
 import android.speech.RecognizerIntent
 import android.view.inputmethod.InputMethodManager
 import dev.notune.transcribe.app
@@ -17,6 +18,8 @@ data class Setup(
     val keyboardOn: Boolean,
     /** The app that answers other apps now, when it is not us and not undecided. */
     val otherDefault: String?,
+    /** Whether subtitles may appear above other apps. */
+    val mayOverlay: Boolean,
 ) {
     companion object {
         fun check(context: Context): Setup {
@@ -32,6 +35,7 @@ data class Setup(
                 missing = missing,
                 keyboardOn = context.getSystemService(InputMethodManager::class.java).enabledInputMethodList.any { it.packageName == context.packageName },
                 otherDefault = answering?.packageName?.takeIf { !undecided && it != context.packageName },
+                mayOverlay = Settings.canDrawOverlays(context),
             )
         }
 
