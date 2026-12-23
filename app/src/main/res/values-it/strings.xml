@@ -127,7 +127,7 @@
     <string name="models_recommended_text">I download si aprono nel browser. Poi apri il file con questa app o importalo qui.</string>
     <string name="models_more">Altri modelli</string>
     <string name="models_more_text">Tutte le raccolte su Hugging Face</string>
-    <string name="strength_all_round">Preciso e veloce in tutte le lingue europee</string>
+    <string name="strength_all_round">Preciso e veloce in 25 lingue europee</string>
     <string name="strength_asian">Compatto; anche cinese, giapponese, coreano, vietnamita e arabo</string>
     <string name="strength_accurate">Il più preciso, per telefoni veloci con molta memoria</string>
     <string name="strength_subtitles">Ascolta in diretta: il migliore per i sottotitoli</string>

@@ -127,7 +127,7 @@
     <string name="models_recommended_text">Les baixades s’obren al navegador. Obre el fitxer quan s’hagi baixat o importa’l aquí.</string>
     <string name="models_more">Més models</string>
     <string name="models_more_text">Totes les col·leccions de Hugging Face</string>
-    <string name="strength_all_round">Precís i ràpid en totes les llengües europees</string>
+    <string name="strength_all_round">Precís i ràpid en 25 llengües europees, però no en català</string>
     <string name="strength_asian">Compacte; també compatible amb xinès, japonès, coreà, vietnamita i àrab</string>
     <string name="strength_accurate">El més precís, per a telèfons ràpids amb molta memòria</string>
     <string name="strength_subtitles">Escolta en directe: ideal per als subtítols</string>

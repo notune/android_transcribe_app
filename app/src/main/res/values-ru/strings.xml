@@ -127,7 +127,7 @@
     <string name="models_recommended_text">Загрузки открываются в браузере. Готовый файл откройте в этом приложении или импортируйте здесь.</string>
     <string name="models_more">Другие модели</string>
     <string name="models_more_text">Все коллекции на Hugging Face</string>
-    <string name="strength_all_round">Точная и быстрая для европейских языков</string>
+    <string name="strength_all_round">Точная и быстрая для 25 европейских языков</string>
     <string name="strength_asian">Компактная; также китайский, японский, корейский, вьетнамский и арабский</string>
     <string name="strength_accurate">Самая точная, для быстрых телефонов с большим объёмом памяти</string>
     <string name="strength_subtitles">Слушает вживую: лучшая для субтитров</string>
