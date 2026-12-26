@@ -30,8 +30,10 @@ import androidx.compose.ui.Modifier
 import androidx.core.app.ActivityCompat
 import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
+import androidx.lifecycle.lifecycleScope
 import dev.notune.transcribe.R
 import dev.notune.transcribe.app
+import kotlinx.coroutines.launch
 
 /** The app itself: setup, models, settings, files and subtitles. */
 class MainActivity : ComponentActivity() {
@@ -78,6 +80,8 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        // A model can come or go while the app is open: an import takes a while.
+        lifecycleScope.launch { app.models.selectedId.collect { refresh() } }
         // Coming back through the list of recent apps must not do the same thing once more.
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (savedInstanceState == null && !fromHistory) handle(intent)

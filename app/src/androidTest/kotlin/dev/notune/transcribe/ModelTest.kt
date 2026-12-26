@@ -125,6 +125,24 @@ class ModelTest {
         }
     }
 
+    /** An import ends long after its file was picked, while the app is open all the time. */
+    @Test fun startPageNoticesTheFirstModelAndTheLoss() {
+        assumeTrue("the F-Droid edition without any model", app.models.models.value.isEmpty())
+        assumeTrue("push whisper-tiny-Q8_0.gguf to /data/local/tmp", good.canRead())
+        Phone.context.startActivity(
+            Intent().setClassName(Phone.context, "dev.notune.transcribe.ui.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        )
+        Phone.find(R.string.step_model)
+        Phone.find(R.string.add_model).click()
+        Phone.find(R.string.first_model_title)
+        assertTrue(import(file("test-tiny.gguf") { good.copyTo(it) }) is State.Done)
+        Phone.device.pressBack()
+        Phone.waitUntil("the start page without a request for a model") { Phone.isShown(Phone.text(R.string.app_name)) && !Phone.isShown(Phone.text(R.string.step_model)) }
+        Phone.onMain { app.models.delete(app.models.selected()!!) }
+        Phone.find(R.string.step_model)
+        Phone.device.pressHome()
+    }
+
     @Test fun modelThatNoLongerLoadsIsReplacedByTheIncludedOne() {
         assumeTrue(app.models.included != null)
         val broken = File(File(Phone.context.noBackupFilesDir, "models"), "test-damaged.gguf").also { it.writeText("GGUF damaged") }
