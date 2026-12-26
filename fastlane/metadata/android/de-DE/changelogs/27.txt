@@ -1,0 +1,2 @@
+• Nachdem du dein erstes Sprachmodell importiert hast, fragt die App nicht weiter danach
+• Neue App-Sprache: Katalanisch

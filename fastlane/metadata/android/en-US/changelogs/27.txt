@@ -1,0 +1,2 @@
+• After you import your first speech model, the app no longer keeps asking for one
+• New app language: Catalan

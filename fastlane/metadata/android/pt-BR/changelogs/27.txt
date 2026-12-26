@@ -1,0 +1,2 @@
+• Depois de importar seu primeiro modelo de voz, o app não continua mais pedindo um
+• Novo idioma do app: catalão
