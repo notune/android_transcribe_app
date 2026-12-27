@@ -131,7 +131,8 @@
     <string name="strength_asian">Compacte; també compatible amb xinès, japonès, coreà, vietnamita i àrab</string>
     <string name="strength_accurate">El més precís, per a telèfons ràpids amb molta memòria</string>
     <string name="strength_subtitles">Escolta en directe: ideal per als subtítols</string>
-    <string name="strength_russian">El millor per al rus i les llengües de l’Àsia central</string>
+    <string name="strength_russian">Petit i el millor per al rus; també sap anglès</string>
+    <string name="strength_central_asia">Per al rus i les llengües de l’Àsia central</string>
     <string name="strength_translation">Pot traduir a l’anglès</string>
     <string name="strength_most_languages">Petit, el que admet més llengües i capaç de traduir a l’anglès</string>
     <string name="strength_small">Molt petit i ràpid, per a telèfons antics</string>

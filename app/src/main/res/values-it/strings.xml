@@ -131,7 +131,8 @@
     <string name="strength_asian">Compatto; anche cinese, giapponese, coreano, vietnamita e arabo</string>
     <string name="strength_accurate">Il più preciso, per telefoni veloci con molta memoria</string>
     <string name="strength_subtitles">Ascolta in diretta: il migliore per i sottotitoli</string>
-    <string name="strength_russian">Il migliore per il russo e le lingue dell’Asia centrale</string>
+    <string name="strength_russian">Piccolo e il migliore per il russo; conosce anche l’inglese</string>
+    <string name="strength_central_asia">Per il russo e le lingue dell’Asia centrale</string>
     <string name="strength_translation">Può tradurre in inglese</string>
     <string name="strength_most_languages">Piccolo, conosce più lingue di tutti e traduce in inglese</string>
     <string name="strength_small">Minuscolo e velocissimo, per telefoni meno recenti</string>

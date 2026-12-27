@@ -131,7 +131,8 @@
     <string name="strength_asian">Компактная; также китайский, японский, корейский, вьетнамский и арабский</string>
     <string name="strength_accurate">Самая точная, для быстрых телефонов с большим объёмом памяти</string>
     <string name="strength_subtitles">Слушает вживую: лучшая для субтитров</string>
-    <string name="strength_russian">Лучшая для русского и языков Центральной Азии</string>
+    <string name="strength_russian">Небольшая и лучшая для русского; знает и английский</string>
+    <string name="strength_central_asia">Для русского и языков Центральной Азии</string>
     <string name="strength_translation">Умеет переводить на английский</string>
     <string name="strength_most_languages">Небольшая, знает больше всего языков и переводит на английский</string>
     <string name="strength_small">Крошечная и очень быстрая, для старых телефонов</string>
