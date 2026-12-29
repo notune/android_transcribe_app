@@ -32,6 +32,7 @@ class Settings(context: Context) {
     val pauseOtherAudio = switch("pause_other_audio", true)
     val recordWhenHidden = switch("record_when_hidden", false)
     val selectInsertedText = switch("select_inserted_text", false)
+    val punctuationKey = switch("punctuation_key", false)
     val translate = switch("translate", false)
 
     /** The user does not want this app to be the default for voice input. */

@@ -42,6 +42,8 @@
     <string name="key_backspace">Löschen</string>
     <string name="key_switch">Tastatur wechseln</string>
     <string name="key_space">Leerzeichen</string>
+    <string name="key_punctuation">Satzzeichen</string>
+    <string name="key_more_punctuation">Weitere Satzzeichen</string>
     <string name="key_new_line">Neue Zeile</string>
     <string name="key_search">Suchen</string>
     <string name="key_send">Senden</string>
@@ -146,6 +148,8 @@
     <string name="record_when_hidden_text">Das Schließen der Sprachtastatur beendet die Aufnahme nicht. Der Text wird für dich aufgehoben.</string>
     <string name="select_inserted">Eingefügten Text markieren</string>
     <string name="select_inserted_text">Ein Tipp auf die Löschtaste entfernt ihn wieder</string>
+    <string name="punctuation_key">Satzzeichentaste</string>
+    <string name="punctuation_key_text">Tippen für einen Punkt, gedrückt halten für weitere Zeichen</string>
     <string name="subtitle_length">Länge der Untertitel</string>
     <string name="appearance">Aussehen</string>
     <string name="theme_system">Wie das System</string>

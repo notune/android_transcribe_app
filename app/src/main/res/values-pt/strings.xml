@@ -42,6 +42,8 @@
     <string name="key_backspace">Apagar</string>
     <string name="key_switch">Trocar de teclado</string>
     <string name="key_space">Espaço</string>
+    <string name="key_punctuation">Pontuação</string>
+    <string name="key_more_punctuation">Mais pontuação</string>
     <string name="key_new_line">Nova linha</string>
     <string name="key_search">Pesquisar</string>
     <string name="key_send">Enviar</string>
@@ -146,6 +148,8 @@
     <string name="record_when_hidden_text">Fechar o teclado de voz não encerra a gravação. O texto fica guardado para você.</string>
     <string name="select_inserted">Selecionar o texto inserido</string>
     <string name="select_inserted_text">Um toque em apagar o remove</string>
+    <string name="punctuation_key">Tecla de pontuação</string>
+    <string name="punctuation_key_text">Toque para um ponto, mantenha pressionado para mais sinais</string>
     <string name="subtitle_length">Tamanho das legendas</string>
     <string name="appearance">Aparência</string>
     <string name="theme_system">Como o sistema</string>

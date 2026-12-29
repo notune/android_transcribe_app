@@ -75,6 +75,21 @@ internal class Editor(private val service: InputMethodService) {
         service.currentInputConnection?.commitText(" ", 1)
     }
 
+    /** Types a punctuation [mark]. A closing mark takes the place of the space before it. */
+    fun punctuate(mark: String) {
+        releaseSelection()
+        val connection = service.currentInputConnection ?: return
+        connection.beginBatchEdit()
+        try {
+            connection.finishComposingText()
+            val spaces = TextJoiner.spacesBeforeMark(connection.getTextBeforeCursor(2, 0), mark)
+            if (spaces > 0 && connection.getSelectedText(0).isNullOrEmpty()) connection.deleteSurroundingText(spaces, 0)
+            connection.commitText(mark, 1)
+        } finally {
+            connection.endBatchEdit()
+        }
+    }
+
     /** Deletes the selection or one character, just like the key of a real keyboard. */
     fun backspace() {
         endSlide(delete = false)
