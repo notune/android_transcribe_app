@@ -50,8 +50,14 @@ class Settings(context: Context) {
     /** The user does not want this app to be the default for voice input. */
     val defaultSkipped = switch("default_skipped", false)
 
-    /** A language code, or [LanguageChoice.AUTOMATIC]. */
-    val language = value({ getString("language", null) ?: LanguageChoice.AUTOMATIC }, { putString("language", it) })
+    /**
+     * The languages spoken, at most [LanguageChoice.MAX]. Empty means automatic.
+     * Older versions kept one code in "language".
+     */
+    val languages = value(
+        { LanguageChoice.parse(if (contains("languages")) getString("languages", null) else getString("language", null)) },
+        { putString("languages", it.take(LanguageChoice.MAX).joinToString(",")) },
+    )
 
     val subtitleLines = value(
         { getInt("subtitle_lines", 2).coerceIn(SUBTITLE_LINES) },

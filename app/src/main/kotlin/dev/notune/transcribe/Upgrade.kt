@@ -29,7 +29,7 @@ internal class Upgrade(private val app: App, private val folder: File = app.file
             if ("pause_audio" in present) pauseOtherAudio.value = true
             if ("select_transcription" in present) selectInsertedText.value = true
             if ("model_translate" in present) translate.value = true
-            text("model_language")?.let { language.value = if (it.equals(LanguageChoice.AUTOMATIC, ignoreCase = true)) LanguageChoice.AUTOMATIC else it }
+            text("model_language")?.let { languages.value = LanguageChoice.parse(it) }
             text("subtitle_lines")?.toIntOrNull()?.let { subtitleLines.value = if (it == 0) Settings.SUBTITLE_LINES.last else it }  // 0: no limit
             when (text("theme_mode")) {
                 "1" -> theme.value = Settings.Theme.LIGHT

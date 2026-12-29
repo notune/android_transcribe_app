@@ -116,6 +116,16 @@
     <string name="language_automatic">Automático</string>
     <string name="language_automatic_text">El modelo reconoce el idioma por sí mismo</string>
     <string name="language_automatic_phone">Este modelo necesita saber el idioma. Usa el de tu teléfono.</string>
+    <string name="done">Listo</string>
+    <string name="language_limit">Hasta %1$d idiomas</string>
+    <string name="detection">Detección de idioma</string>
+    <string name="detection_missing">Distingue tus idiomas. Descárgala (%1$s) y abre el archivo con esta app.</string>
+    <string name="detection_ready">Activada. Distingue tus idiomas. Toca para quitarla.</string>
+    <string name="detection_remove_title">¿Quitar la detección de idioma?</string>
+    <string name="detection_warning">Para usar varios idiomas, la app necesita el modelo de detección de idioma (%1$s). Descárgalo y abre el archivo con esta app. Hasta entonces no se distinguen tus idiomas.</string>
+    <string name="detection_download">Descargar</string>
+    <string name="language_ignored">Este modelo detecta el idioma por sí mismo e ignora tu elección. Para que cuenten tus idiomas, usa Canary o Whisper.</string>
+    <string name="detection_remove_text">Sin ella se usa el primer idioma elegido. Puedes volver a descargarla.</string>
     <string name="translate">Traducir al inglés</string>
     <string name="translate_text">Habla en cualquiera de sus idiomas y obtén texto en inglés</string>
     <string name="speed_test">Prueba de velocidad</string>

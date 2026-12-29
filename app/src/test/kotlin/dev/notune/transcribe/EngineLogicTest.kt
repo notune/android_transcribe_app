@@ -89,16 +89,40 @@ class EngineLogicTest {
 
     @Test fun languageFollowsTheUserThenTheHints() {
         val canary = model("en,de,es,fr", detects = false)
-        assertEquals("de", LanguageChoice.resolve(canary, "de", listOf("fr-FR")))
-        assertEquals("fr", LanguageChoice.resolve(canary, "auto", listOf("it-IT", "fr-FR")))
-        assertEquals("en", LanguageChoice.resolve(canary, "auto", listOf("it-IT")))
-        assertEquals("en", LanguageChoice.resolve(canary, "ru", emptyList()))
+        assertEquals("de", LanguageChoice.resolve(canary, listOf("de"), listOf("fr-FR")))
+        assertEquals("fr", LanguageChoice.resolve(canary, emptyList(), listOf("it-IT", "fr-FR")))
+        assertEquals("en", LanguageChoice.resolve(canary, emptyList(), listOf("it-IT")))
+        assertEquals("en", LanguageChoice.resolve(canary, listOf("ru"), emptyList()))
         val parakeet = model("en,de", detects = true)
-        assertNull(LanguageChoice.resolve(parakeet, "auto", listOf("de")))
-        assertNull(LanguageChoice.resolve(parakeet, "ja", listOf("de")))
-        assertEquals("de-DE", LanguageChoice.resolve(model("en-US,de-DE", true), "de", emptyList()))
-        assertNull(LanguageChoice.resolve(model("en", false), "auto", listOf("de")))
-        assertNull(LanguageChoice.resolve(model("", false), "auto", listOf("de")))
+        assertNull(LanguageChoice.resolve(parakeet, emptyList(), listOf("de")))
+        assertNull(LanguageChoice.resolve(parakeet, listOf("ja"), listOf("de")))
+        assertEquals("de-DE", LanguageChoice.resolve(model("en-US,de-DE", true), listOf("de"), emptyList()))
+        assertNull(LanguageChoice.resolve(model("en", false), emptyList(), listOf("de")))
+        assertNull(LanguageChoice.resolve(model("", false), emptyList(), listOf("de")))
+    }
+
+    @Test fun severalLanguagesAreLimitedAndFoundInTheModel() {
+        val m = model("en-US,de-DE,fr,es", detects = false)
+        assertEquals(listOf("de-DE", "en-US", "fr"), LanguageChoice.candidates(m, listOf("de", "en", "de-AT", "ja", "fr", "es")))
+        assertEquals(listOf("de-DE"), LanguageChoice.candidates(m, listOf("de", "de-AT")))
+    }
+
+    @Test fun severalLanguagesFallBackToLastHeardThenFirst() {
+        val canary = model("en,de,es", detects = false)
+        val setting = listOf("de", "en")
+        assertEquals("en", LanguageChoice.resolve(canary, setting, listOf("es"), lastDetected = "en"))
+        assertEquals("de", LanguageChoice.resolve(canary, setting, listOf("es"), lastDetected = "es"))
+        assertEquals("de", LanguageChoice.resolve(canary, setting, listOf("es")))
+        val parakeet = model("en,de,es", detects = true)
+        assertEquals("de", LanguageChoice.resolve(parakeet, setting, emptyList()))
+        assertEquals("en", LanguageChoice.resolve(parakeet, setting, emptyList(), lastDetected = "en"))
+    }
+
+    @Test fun storedLanguagesAreParsed() {
+        assertEquals(emptyList<String>(), LanguageChoice.parse(null))
+        assertEquals(emptyList<String>(), LanguageChoice.parse("auto"))
+        assertEquals(listOf("de"), LanguageChoice.parse("de"))
+        assertEquals(listOf("de", "en", "fr"), LanguageChoice.parse("de, en,de,fr,it"))
     }
 
     @Test fun usesTheFastCores() {

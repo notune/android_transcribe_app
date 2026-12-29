@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "transcribe.h"
+#include "transcribe/langid.h"
 #include "transcribe/vad.h"
 
 #define LOG(level, ...) __android_log_print(level, "OfflineVoice", __VA_ARGS__)
@@ -45,6 +46,16 @@ struct Vad {
 
     ~Vad() {
         transcribe_vad_session_free(session);
+        transcribe_model_free(model);
+    }
+};
+
+struct LangId {
+    transcribe_model *            model   = nullptr;
+    transcribe_langid_session *   session = nullptr;
+
+    ~LangId() {
+        transcribe_langid_session_free(session);
         transcribe_model_free(model);
     }
 };
@@ -357,4 +368,78 @@ JNI(void, vadReset)(JNIEnv *, jobject, jlong handle) {
 
 JNI(void, vadClose)(JNIEnv *, jobject, jlong handle) {
     delete vad(handle);
+}
+
+JNI(jlong, langidOpen)(JNIEnv * env, jobject, jstring path, jint threads) {
+    transcribe_model_load_params params;
+    transcribe_model_load_params_init(&params);
+    params.backend = TRANSCRIBE_BACKEND_CPU;
+    auto l         = std::make_unique<LangId>();
+    if (transcribe_model_load_file(to_string(env, path).c_str(), &params, &l->model) != TRANSCRIBE_OK ||
+        (transcribe_model_roles(l->model) & TRANSCRIBE_ROLE_LANGID) == 0) {
+        return 0;
+    }
+    transcribe_langid_session_params session;
+    transcribe_langid_session_params_init(&session);
+    session.n_threads = threads;
+    if (transcribe_langid_session_init(l->model, &session, &l->session) != TRANSCRIBE_OK) {
+        return 0;
+    }
+    return reinterpret_cast<jlong>(l.release());
+}
+
+// The position in `allowed` of the most likely language, or -1 when the clip is
+// too short or fewer than two codes are known to the model. Otherwise the best guess counts, however unsure.
+JNI(jint, langidRun)(JNIEnv * env, jobject, jlong handle, jfloatArray pcm, jint count, jobjectArray allowed) {
+    LangId &                  l = *reinterpret_cast<LangId *>(handle);
+    std::vector<std::string>  codes;
+    std::vector<int>          position;  // label index -> position in `allowed`
+    std::vector<int32_t>      labels;
+    const jsize               n = env->GetArrayLength(allowed);
+    for (jsize i = 0; i < n; ++i) {
+        auto              item  = static_cast<jstring>(env->GetObjectArrayElement(allowed, i));
+        const std::string code  = to_string(env, item);
+        env->DeleteLocalRef(item);
+        const int32_t     label = transcribe_langid_label_index(l.model, code.c_str());
+        bool              seen  = false;
+        for (int32_t known : labels) {
+            seen = seen || known == label;
+        }
+        if (label >= 0 && !seen) {
+            codes.push_back(code);
+            labels.push_back(label);
+            position.push_back(i);
+        }
+    }
+    if (codes.size() < 2) {
+        return -1;
+    }
+    std::vector<const char *> names;
+    for (const auto & code : codes) {
+        names.push_back(code.c_str());
+    }
+    transcribe_langid_params params;
+    transcribe_langid_params_init(&params);
+    params.allowed   = names.data();
+    params.n_allowed = static_cast<int32_t>(names.size());
+
+    const std::vector<float> samples = to_samples(env, pcm, count);
+    if (transcribe_langid_run(l.session, samples.data(), count, &params) != TRANSCRIBE_OK) {
+        return -1;
+    }
+    transcribe_langid_candidate top;
+    transcribe_langid_candidate_init(&top);
+    if (transcribe_langid_get_candidate(l.session, 0, &top) != TRANSCRIBE_OK || top.code == nullptr) {
+        return -1;
+    }
+    for (size_t i = 0; i < labels.size(); ++i) {
+        if (labels[i] == top.index) {
+            return position[i];
+        }
+    }
+    return -1;
+}
+
+JNI(void, langidClose)(JNIEnv *, jobject, jlong handle) {
+    delete reinterpret_cast<LangId *>(handle);
 }

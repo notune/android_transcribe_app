@@ -57,7 +57,7 @@ class UpgradeTest {
         app.settings.run {
             assertTrue(recordOnOpen.value && stopAfterPause.value && selectInsertedText.value)
             assertFalse(translate.value)
-            assertEquals("en-US", language.value)
+            assertEquals(listOf("en-US"), languages.value)
             assertEquals(6, subtitleLines.value)
             assertEquals(Settings.Theme.DARK, theme.value)
         }
