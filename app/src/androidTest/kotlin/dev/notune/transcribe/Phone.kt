@@ -104,6 +104,7 @@ object Phone {
         onMain {
             app.settings.run {
                 for (setting in listOf(recordOnOpen, stopAfterPause, recordWhenHidden, selectInsertedText, punctuationKey, translate)) setting.value = false
+                punctuationMark.value = "."
                 pauseOtherAudio.value = true
                 language.value = "auto"
             }

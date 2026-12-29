@@ -116,6 +116,7 @@ internal fun Keyboard(
     onBackspace: () -> Unit,
     onEnter: () -> Unit,
     onPunctuation: (String) -> Unit,
+    onMarkChosen: (String) -> Unit,
     spaceSlide: KeySlide,
     backspaceSlide: KeySlide,
     onInsertPending: () -> Unit,
@@ -131,6 +132,7 @@ internal fun Keyboard(
     val leaving by state.leaving.collectAsStateWithLifecycle()
     val punctuation by state.punctuation.collectAsStateWithLifecycle()
     val marksOpen by state.marksOpen.collectAsStateWithLifecycle()
+    val mark by state.mark.collectAsStateWithLifecycle()
     val recording = now == State.Recording
     val busy = now == State.Transcribing
 
@@ -143,7 +145,7 @@ internal fun Keyboard(
             Key.SWITCH -> onSwitch()
             Key.SPACE -> onSpace()
             Key.ENTER -> onEnter()
-            Key.PUNCTUATION -> onPunctuation(".")
+            Key.PUNCTUATION -> onPunctuation(mark)
         }
     }
 
@@ -178,7 +180,7 @@ internal fun Keyboard(
 
     @Composable
     fun Punctuation(modifier: Modifier) = KeyButton(
-        state, Key.PUNCTUATION, KeyFace.Symbol("."), punctuationLabel, modifier, enabled = true, accent = false,
+        state, Key.PUNCTUATION, KeyFace.Symbol(mark), punctuationLabel, modifier, enabled = true, accent = false,
         highlighted = pointed == Key.PUNCTUATION, slide = null,
         hold = KeyHold(moreLabel) { state.marksOpen.value = true },
     )
@@ -263,8 +265,10 @@ internal fun Keyboard(
                 }
                 if (marksOpen && punctuation) {
                     Marks(
+                        current = mark,
                         onMark = {
                             state.marksOpen.value = false
+                            onMarkChosen(it)
                             onPunctuation(it)
                         },
                         onClose = { state.marksOpen.value = false },
@@ -287,11 +291,11 @@ private class KeyHold(val label: String, val action: () -> Unit)
 
 /**
  * The punctuation marks that holding the punctuation key opens, over the keys.
- * They stay until one is tapped, or the user taps beside them.
+ * They stay until one is tapped, or the user taps beside them. The one the key has now is marked.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Marks(onMark: (String) -> Unit, onClose: () -> Unit, modifier: Modifier) {
+private fun Marks(current: String, onMark: (String) -> Unit, onClose: () -> Unit, modifier: Modifier) {
     val view = LocalView.current
     // The keyboard is low when the phone lies on its side, so the rows are longer there.
     val perRow = if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) 11 else 8
@@ -319,7 +323,7 @@ private fun Marks(onMark: (String) -> Unit, onClose: () -> Unit, modifier: Modif
                         },
                         modifier = Modifier.size(48.dp),
                         shape = RoundedCornerShape(12.dp),
-                        color = Color.Transparent,
+                        color = if (mark == current) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text(mark, style = MaterialTheme.typography.titleLarge)
@@ -331,8 +335,8 @@ private fun Marks(onMark: (String) -> Unit, onClose: () -> Unit, modifier: Modif
     }
 }
 
-/** Behind holding the punctuation key; the full stop is a tap on the key itself. */
-private val MARKS = listOf(",", "?", "!", "'", "\"", ":", ";", "-", "…", "(", ")", "@", "#", "&", "/", "%", "*", "+", "_", "|", "•")
+/** Behind holding the punctuation key. Picking one makes it the mark of the key. */
+private val MARKS = listOf(".", ",", "?", "!", "'", "\"", ":", ";", "-", "…", "(", ")", "@", "#", "&", "/", "%", "*", "+", "_", "|", "•")
 
 @Composable
 private fun StatusLine(

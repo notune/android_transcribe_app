@@ -18,6 +18,9 @@ class KeyboardState {
     /** Whether the punctuation key is there, as chosen in the settings. */
     val punctuation = MutableStateFlow(false)
 
+    /** The mark the punctuation key shows and types. */
+    val mark = MutableStateFlow(".")
+
     /** Whether the punctuation marks are open above the key. */
     val marksOpen = MutableStateFlow(false)
 

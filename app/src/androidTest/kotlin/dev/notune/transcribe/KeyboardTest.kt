@@ -291,7 +291,11 @@ class KeyboardTest {
         val mark = Phone.device.wait(Until.findObject(By.text("?")), 3000)
         mark.click()
         Phone.waitUntil("a question mark: ${content(page.note)}") { content(page.note) == "Word.?" }
-        assertFalse(Phone.device.hasObject(By.text("?")))  // the marks close again
+        assertFalse(Phone.device.hasObject(By.text(";")))  // the marks close again
+        // The key now types the mark that was picked last.
+        Phone.find(R.string.key_punctuation).click()
+        Phone.waitUntil("the same mark again: ${content(page.note)}") { content(page.note) == "Word.??" }
+        assertEquals("?", Phone.onMain { Phone.app.settings.punctuationMark.value })
     }
 
     private fun waitOrNothing() = Phone.waitUntil("finished", 30) { Phone.isShown(Phone.text(R.string.record)) }
