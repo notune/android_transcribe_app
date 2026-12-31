@@ -42,6 +42,8 @@
     <string name="key_backspace">Esborra</string>
     <string name="key_switch">Canvia de teclat</string>
     <string name="key_space">Espai</string>
+    <string name="key_punctuation">Puntuació</string>
+    <string name="key_more_punctuation">Més signes de puntuació</string>
     <string name="key_new_line">Línia nova</string>
     <string name="key_search">Cerca</string>
     <string name="key_send">Envia</string>
@@ -146,6 +148,8 @@
     <string name="record_when_hidden_text">Tancar el teclat de veu no atura la gravació. El text es conserva.</string>
     <string name="select_inserted">Selecciona el text inserit</string>
     <string name="select_inserted_text">Una sola pulsació de retrocés l’esborra</string>
+    <string name="punctuation_key">Tecla de puntuació</string>
+    <string name="punctuation_key_text">Toca per a un punt, mantén premut per a més signes</string>
     <string name="subtitle_length">Longitud dels subtítols</string>
     <string name="appearance">Aparença</string>
     <string name="theme_system">Com el sistema</string>

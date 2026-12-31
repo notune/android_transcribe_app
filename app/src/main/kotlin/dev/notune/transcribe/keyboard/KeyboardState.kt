@@ -8,12 +8,21 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class KeyboardState {
     enum class Missing { MICROPHONE, MODEL }
 
-    enum class Key { OFFER, CANCEL, RECORD, BACKSPACE, SWITCH, SPACE, ENTER }
+    enum class Key { OFFER, CANCEL, RECORD, BACKSPACE, SWITCH, SPACE, PUNCTUATION, ENTER }
 
     val dictation = MutableStateFlow<Dictation?>(null)
     val pending = MutableStateFlow<String?>(null)
     val missing = MutableStateFlow<Missing?>(null)
     val enterAction = MutableStateFlow<Int?>(null)
+
+    /** Whether the punctuation key is there, as chosen in the settings. */
+    val punctuation = MutableStateFlow(false)
+
+    /** The mark the punctuation key shows and types. */
+    val mark = MutableStateFlow(".")
+
+    /** Whether the punctuation marks are open above the key. */
+    val marksOpen = MutableStateFlow(false)
 
     /** When the user asked for the other keyboard, while the text for this one is still on its way. */
     val leaving = MutableStateFlow<Long?>(null)
@@ -31,23 +40,25 @@ class KeyboardState {
     fun release() {
         releases++
         pointed.value = null
+        marksOpen.value = false
     }
 
     fun onRemoteKey(code: Int, down: Boolean, repeat: Int): Boolean {
         val key = pointed.value
         val isPress = code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
-        val column = ROWS.firstNotNullOfOrNull { row -> row.indexOf(key).takeIf { it >= 0 } } ?: 1
-        val row = ROWS.indexOfFirst { key in it }
+        val rows = rows()
+        val column = rows.firstNotNullOfOrNull { row -> row.indexOf(key).takeIf { it >= 0 } } ?: 1
+        val row = rows.indexOfFirst { key in it }
         val next = when (code) {
-            KeyEvent.KEYCODE_DPAD_LEFT -> if (row >= 0) ROWS[row].getOrNull(column - 1) else Key.RECORD
-            KeyEvent.KEYCODE_DPAD_RIGHT -> if (row >= 0) ROWS[row].getOrNull(column + 1) else Key.RECORD
+            KeyEvent.KEYCODE_DPAD_LEFT -> if (row >= 0) rows[row].getOrNull(column - 1) else Key.RECORD
+            KeyEvent.KEYCODE_DPAD_RIGHT -> if (row >= 0) rows[row].getOrNull(column + 1) else Key.RECORD
             KeyEvent.KEYCODE_DPAD_UP -> when (row) {
                 -1 -> Key.RECORD
                 1 -> if (pending.value != null || missing.value != null) Key.OFFER else null
                 0 -> null
-                else -> ROWS[row - 1][column]
+                else -> rows[row - 1].across(rows[row], column)
             }
-            KeyEvent.KEYCODE_DPAD_DOWN -> if (row >= 0) ROWS.getOrNull(row + 1)?.let { it.getOrElse(column) { _ -> it.last() } } else Key.RECORD
+            KeyEvent.KEYCODE_DPAD_DOWN -> if (row >= 0) rows.getOrNull(row + 1)?.across(rows[row], column) else Key.RECORD
             else -> if (isPress) key ?: Key.RECORD else return false
         }
         if (!down) return true
@@ -60,11 +71,13 @@ class KeyboardState {
         return true
     }
 
-    companion object {
-        val ROWS = listOf(
-            listOf(Key.OFFER),
-            listOf(Key.CANCEL, Key.RECORD, Key.BACKSPACE),
-            listOf(Key.SWITCH, Key.SPACE, Key.ENTER),
-        )
-    }
+    /** The key in this row that lies above or below [column] of row [from]. The last keys stay together. */
+    private fun List<Key>.across(from: List<Key>, column: Int): Key = if (from.size > 1 && column == from.lastIndex) last() else getOrElse(column) { last() }
+
+    /** The keys as a remote control walks over them. */
+    fun rows(): List<List<Key>> = listOf(
+        listOf(Key.OFFER),
+        listOf(Key.CANCEL, Key.RECORD, Key.BACKSPACE),
+        if (punctuation.value) listOf(Key.SWITCH, Key.SPACE, Key.PUNCTUATION, Key.ENTER) else listOf(Key.SWITCH, Key.SPACE, Key.ENTER),
+    )
 }

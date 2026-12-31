@@ -42,6 +42,8 @@
     <string name="key_backspace">Cancella</string>
     <string name="key_switch">Cambia tastiera</string>
     <string name="key_space">Spazio</string>
+    <string name="key_punctuation">Punteggiatura</string>
+    <string name="key_more_punctuation">Altra punteggiatura</string>
     <string name="key_new_line">Nuova riga</string>
     <string name="key_search">Cerca</string>
     <string name="key_send">Invia</string>
@@ -146,6 +148,8 @@
     <string name="record_when_hidden_text">Chiudere la tastiera vocale non interrompe la registrazione. Il testo viene conservato per te.</string>
     <string name="select_inserted">Seleziona il testo inserito</string>
     <string name="select_inserted_text">Un tocco su cancella lo rimuove</string>
+    <string name="punctuation_key">Tasto punteggiatura</string>
+    <string name="punctuation_key_text">Tocca per un punto, tieni premuto per altri segni</string>
     <string name="subtitle_length">Lunghezza dei sottotitoli</string>
     <string name="appearance">Aspetto</string>
     <string name="theme_system">Come il sistema</string>

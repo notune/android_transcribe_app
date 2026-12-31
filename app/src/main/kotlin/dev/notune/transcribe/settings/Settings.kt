@@ -13,7 +13,11 @@ class Settings(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
     /** One stored value. Reading never blocks and never fails. */
-    inner class Value<T>(private val read: SharedPreferences.() -> T, private val write: SharedPreferences.Editor.(T) -> Unit) {
+    class Value<T>(
+        private val prefs: SharedPreferences,
+        read: SharedPreferences.() -> T,
+        private val write: SharedPreferences.Editor.(T) -> Unit,
+    ) {
         private val state = MutableStateFlow(prefs.read())
         val flow: StateFlow<T> = state.asStateFlow()
         var value: T
@@ -24,28 +28,37 @@ class Settings(context: Context) {
             }
     }
 
+    private fun <T> value(read: SharedPreferences.() -> T, write: SharedPreferences.Editor.(T) -> Unit) = Value(prefs, read, write)
+
     private fun switch(key: String, default: Boolean) =
-        Value({ getBoolean(key, default) }, { putBoolean(key, it) })
+        value({ getBoolean(key, default) }, { putBoolean(key, it) })
 
     val recordOnOpen = switch("record_on_open", false)
     val stopAfterPause = switch("stop_after_pause", false)
     val pauseOtherAudio = switch("pause_other_audio", true)
     val recordWhenHidden = switch("record_when_hidden", false)
     val selectInsertedText = switch("select_inserted_text", false)
+    val punctuationKey = switch("punctuation_key", false)
     val translate = switch("translate", false)
+
+    /** The mark the punctuation key types: the one picked last, a full stop at first. */
+    val punctuationMark = value(
+        { getString("punctuation_mark", null)?.takeIf { it.isNotEmpty() } ?: "." },
+        { putString("punctuation_mark", it) },
+    )
 
     /** The user does not want this app to be the default for voice input. */
     val defaultSkipped = switch("default_skipped", false)
 
     /** A language code, or [LanguageChoice.AUTOMATIC]. */
-    val language = Value({ getString("language", null) ?: LanguageChoice.AUTOMATIC }, { putString("language", it) })
+    val language = value({ getString("language", null) ?: LanguageChoice.AUTOMATIC }, { putString("language", it) })
 
-    val subtitleLines = Value(
+    val subtitleLines = value(
         { getInt("subtitle_lines", 2).coerceIn(SUBTITLE_LINES) },
         { putInt("subtitle_lines", it.coerceIn(SUBTITLE_LINES)) },
     )
 
-    val theme = Value(
+    val theme = value(
         { Theme.entries.firstOrNull { it.name == getString("theme", null) } ?: Theme.SYSTEM },
         { putString("theme", it.name) },
     )
