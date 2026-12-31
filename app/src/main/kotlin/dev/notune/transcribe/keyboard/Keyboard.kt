@@ -16,6 +16,8 @@ import androidx.compose.foundation.indication
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -27,6 +29,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -61,6 +64,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -111,6 +115,8 @@ internal fun Keyboard(
     onSpace: () -> Unit,
     onBackspace: () -> Unit,
     onEnter: () -> Unit,
+    onPunctuation: (String) -> Unit,
+    onMarkChosen: (String) -> Unit,
     spaceSlide: KeySlide,
     backspaceSlide: KeySlide,
     onInsertPending: () -> Unit,
@@ -124,6 +130,9 @@ internal fun Keyboard(
     val action by state.enterAction.collectAsStateWithLifecycle()
     val pointed by state.pointed.collectAsStateWithLifecycle()
     val leaving by state.leaving.collectAsStateWithLifecycle()
+    val punctuation by state.punctuation.collectAsStateWithLifecycle()
+    val marksOpen by state.marksOpen.collectAsStateWithLifecycle()
+    val mark by state.mark.collectAsStateWithLifecycle()
     val recording = now == State.Recording
     val busy = now == State.Transcribing
 
@@ -136,6 +145,7 @@ internal fun Keyboard(
             Key.SWITCH -> onSwitch()
             Key.SPACE -> onSpace()
             Key.ENTER -> onEnter()
+            Key.PUNCTUATION -> onPunctuation(mark)
         }
     }
 
@@ -157,13 +167,23 @@ internal fun Keyboard(
     @Composable
     fun KeyFor(key: Key, @DrawableRes icon: Int, label: String, modifier: Modifier, enabled: Boolean = true, accent: Boolean = false) =
         KeyButton(
-            state, key, icon, label, modifier, enabled, accent, highlighted = pointed == key,
+            state, key, KeyFace.Icon(icon), label, modifier, enabled, accent, highlighted = pointed == key,
             slide = when (key) {
                 Key.SPACE -> spaceSlide
                 Key.BACKSPACE -> backspaceSlide
                 else -> null
             },
         )
+
+    val punctuationLabel = stringResource(R.string.key_punctuation)
+    val moreLabel = stringResource(R.string.key_more_punctuation)
+
+    @Composable
+    fun Punctuation(modifier: Modifier) = KeyButton(
+        state, Key.PUNCTUATION, KeyFace.Symbol(mark), punctuationLabel, modifier, enabled = true, accent = false,
+        highlighted = pointed == Key.PUNCTUATION, slide = null,
+        hold = KeyHold(moreLabel) { state.marksOpen.value = true },
+    )
 
     @Composable
     fun Status(modifier: Modifier) = StatusLine(
@@ -209,7 +229,10 @@ internal fun Keyboard(
                         }
                         Column(Modifier.weight(0.5f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Status(Modifier.height(statusHeight).fillMaxWidth())
-                            KeyFor(Key.SPACE, R.drawable.ic_space_bar, spaceLabel, Modifier.weight(1f).fillMaxWidth())
+                            Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                KeyFor(Key.SPACE, R.drawable.ic_space_bar, spaceLabel, Modifier.weight(1f).fillMaxHeight())
+                                if (punctuation) Punctuation(Modifier.width(72.dp).fillMaxHeight())
+                            }
                         }
                         Record(88.dp)
                         Column(Modifier.weight(0.16f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -235,7 +258,75 @@ internal fun Keyboard(
                         Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             KeyFor(Key.SWITCH, R.drawable.ic_keyboard, switchLabel, Modifier.size(72.dp, 56.dp))
                             KeyFor(Key.SPACE, R.drawable.ic_space_bar, spaceLabel, Modifier.weight(1f).fillMaxHeight())
+                            if (punctuation) Punctuation(Modifier.size(72.dp, 56.dp))
                             KeyFor(Key.ENTER, enterIcon, enterLabel, Modifier.size(72.dp, 56.dp), accent = true)
+                        }
+                    }
+                }
+                if (marksOpen && punctuation) {
+                    Marks(
+                        current = mark,
+                        onMark = {
+                            state.marksOpen.value = false
+                            onMarkChosen(it)
+                            onPunctuation(it)
+                        },
+                        onClose = { state.marksOpen.value = false },
+                        Modifier.matchParentSize(),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** What a key shows. */
+private sealed interface KeyFace {
+    class Icon(@DrawableRes val id: Int) : KeyFace
+    class Symbol(val text: String) : KeyFace
+}
+
+/** What a key does when held, instead of repeating or sliding. */
+private class KeyHold(val label: String, val action: () -> Unit)
+
+/**
+ * The punctuation marks that holding the punctuation key opens, over the keys.
+ * They stay until one is tapped, or the user taps beside them. The one the key has now is marked.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Marks(current: String, onMark: (String) -> Unit, onClose: () -> Unit, modifier: Modifier) {
+    val view = LocalView.current
+    // The keyboard is low when the phone lies on its side, so the rows are longer there.
+    val perRow = if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) 11 else 8
+    val closeLabel = stringResource(R.string.cancel)
+    Box(
+        modifier
+            .pointerInput(Unit) { detectTapGestures { onClose() } }
+            .semantics { onClick(closeLabel) { onClose(); true } },
+        contentAlignment = Alignment.BottomEnd,
+    ) {
+        Surface(
+            Modifier.padding(8.dp).widthIn(max = 48.dp * perRow + 16.dp)
+                .pointerInput(Unit) { detectTapGestures {} },  // a tap between the marks does not close them
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            shadowElevation = 6.dp,
+        ) {
+            FlowRow(Modifier.padding(8.dp), maxItemsInEachRow = perRow) {
+                for (mark in MARKS) {
+                    Surface(
+                        onClick = {
+                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            onMark(mark)
+                        },
+                        modifier = Modifier.size(48.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (mark == current) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(mark, style = MaterialTheme.typography.titleLarge)
                         }
                     }
                 }
@@ -243,6 +334,9 @@ internal fun Keyboard(
         }
     }
 }
+
+/** Behind holding the punctuation key. Picking one makes it the mark of the key. */
+private val MARKS = listOf(".", ",", "?", "!", "'", "\"", ":", ";", "-", "…", "(", ")", "@", "#", "&", "/", "%", "*", "+", "_", "|", "•")
 
 @Composable
 private fun StatusLine(
@@ -308,13 +402,14 @@ private fun Offer(text: String, highlighted: Boolean, onClick: () -> Unit, onDis
 private fun KeyButton(
     state: KeyboardState,
     key: Key,
-    @DrawableRes icon: Int,
+    face: KeyFace,
     label: String,
     modifier: Modifier,
     enabled: Boolean,
     accent: Boolean,
     highlighted: Boolean,
     slide: KeySlide?,
+    hold: KeyHold? = null,
 ) {
     val view = LocalView.current
     val scope = rememberCoroutineScope()
@@ -335,6 +430,12 @@ private fun KeyButton(
                     if (isEnabled) state.press(key)
                     isEnabled
                 }
+                if (hold != null) {
+                    onLongClick(hold.label) {
+                        if (isEnabled) hold.action()
+                        isEnabled
+                    }
+                }
             }
             // Next to the edge of the screen, a slide would otherwise be the gesture for going back.
             .then(if (slide != null) Modifier.systemGestureExclusion() else Modifier)
@@ -349,6 +450,22 @@ private fun KeyButton(
                         },
                         onUp = { interactions.tryEmit(PressInteraction.Release(it)) },
                         releases = { state.releases },
+                    )
+                } else if (hold != null) {
+                    detectTapGestures(
+                        onPress = { offset ->
+                            if (!isEnabled) return@detectTapGestures
+                            val press = down(offset)
+                            tryAwaitRelease()
+                            interactions.tryEmit(PressInteraction.Release(press))
+                        },
+                        onTap = { if (isEnabled) state.press(key) },
+                        onLongPress = {
+                            if (isEnabled) {
+                                view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                                hold.action()
+                            }
+                        },
                     )
                 } else {
                     detectTapGestures(
@@ -366,7 +483,12 @@ private fun KeyButton(
         contentColor = if (accent) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
         border = if (highlighted) BorderStroke(3.dp, MaterialTheme.colorScheme.onSurface) else null,
     ) {
-        Box(Modifier.fillMaxSize().indication(interactions, ripple()), contentAlignment = Alignment.Center) { AppIcon(icon) }
+        Box(Modifier.fillMaxSize().indication(interactions, ripple()), contentAlignment = Alignment.Center) {
+            when (face) {
+                is KeyFace.Icon -> AppIcon(face.id)
+                is KeyFace.Symbol -> Text(face.text, style = MaterialTheme.typography.headlineSmall)
+            }
+        }
     }
 }
 

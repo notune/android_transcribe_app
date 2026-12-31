@@ -9,6 +9,7 @@ import dev.notune.transcribe.dictation.PendingText
 import dev.notune.transcribe.engine.Engine
 import dev.notune.transcribe.engine.ModelProblem
 import dev.notune.transcribe.files.FileTranscriber
+import dev.notune.transcribe.models.DetectorStore
 import dev.notune.transcribe.models.ModelImport
 import dev.notune.transcribe.models.ModelStore
 import dev.notune.transcribe.models.SpeedTest
@@ -23,10 +24,11 @@ class App : Application() {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val settings by lazy { Settings(this) }
     val models by lazy { ModelStore(this) }
-    val engine by lazy { Engine(this, models, settings, scope) }
+    val detector by lazy { DetectorStore(this) }
+    val engine by lazy { Engine(this, models, detector, settings, scope) }
     val dictations by lazy { Dictations(this, engine, settings, scope) }
     val pendingText by lazy { PendingText(this) }
-    val modelImport by lazy { ModelImport(this, models, engine, scope) }
+    val modelImport by lazy { ModelImport(this, models, detector, engine, scope) }
     val speedTest by lazy { SpeedTest(this, engine, scope) }
     val files by lazy { FileTranscriber(this, engine, scope) }
 

@@ -46,6 +46,8 @@ open class VoiceKeyboard : InputMethodService() {
     override fun onCreate() {
         super.onCreate()
         scope.launch { app.pendingText.text.collect { keys.pending.value = it } }
+        scope.launch { app.settings.punctuationKey.flow.collect { keys.punctuation.value = it } }
+        scope.launch { app.settings.punctuationMark.flow.collect { keys.mark.value = it } }
     }
 
     override fun onCreateInputView(): View {
@@ -60,6 +62,8 @@ open class VoiceKeyboard : InputMethodService() {
                 onSpace = editor::space,
                 onBackspace = editor::backspace,
                 onEnter = editor::enter,
+                onPunctuation = editor::punctuate,
+                onMarkChosen = { app.settings.punctuationMark.value = it },
                 spaceSlide = KeySlide(10.dp, editor::beginSlide, editor::slideCursor, editor::endSlide),
                 backspaceSlide = KeySlide(16.dp, editor::beginSlide, editor::slideDelete, editor::endSlide, onlyLeft = true),
                 onInsertPending = ::insertPending,

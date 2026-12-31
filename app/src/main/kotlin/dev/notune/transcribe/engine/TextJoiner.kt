@@ -26,6 +26,16 @@ object TextJoiner {
         return start + text + end
     }
 
+    /**
+     * How many characters before the cursor a typed [mark] replaces: the space
+     * between a word and a closing mark, so that "word ." becomes "word.".
+     */
+    fun spacesBeforeMark(before: CharSequence?, mark: String): Int {
+        if (before == null || before.length < 2 || mark.isEmpty()) return 0
+        if (Character.codePointAt(mark, 0) !in CLOSING) return 0
+        return if (before.last() == ' ' && !isSpace(Character.codePointBefore(before, before.length - 1))) 1 else 0
+    }
+
     private fun needsSpace(before: CharSequence, after: CharSequence): Boolean {
         if (before.isEmpty() || after.isEmpty()) return false
         val left = Character.codePointBefore(before, before.length)

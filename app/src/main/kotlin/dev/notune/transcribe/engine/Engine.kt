@@ -2,6 +2,7 @@ package dev.notune.transcribe.engine
 
 import android.content.Context
 import android.util.Log
+import dev.notune.transcribe.models.DetectorStore
 import dev.notune.transcribe.models.InstalledModel
 import dev.notune.transcribe.models.ModelStore
 import dev.notune.transcribe.settings.Settings
@@ -34,6 +35,7 @@ data class ModelProblem(val title: String)
 class Engine(
     private val context: Context,
     private val models: ModelStore,
+    private val detectorStore: DetectorStore,
     private val settings: Settings,
     private val scope: CoroutineScope,
 ) {
@@ -53,6 +55,10 @@ class Engine(
     private val loadedLock = Any()
     private var loaded: Loaded? = null
     private var unloadJob: Job? = null
+
+    // Engine thread only. The language heard last stands in for clips too short to tell.
+    private var detector: LanguageDetector? = null
+    private var lastDetected: String? = null
 
     private val _loading = MutableStateFlow(false)
     val loading: StateFlow<Boolean> = _loading
@@ -92,7 +98,7 @@ class Engine(
         val status = IntArray(1)
         val text = turn(priority) { number ->
             val model = ensureLoaded()
-            val language = LanguageChoice.resolve(model.info, settings.language.value, listOfNotNull(languageHint) + phoneLanguages())
+            val language = chooseLanguage(model.info, pcm, listOfNotNull(languageHint) + phoneLanguages())
             val translate = settings.translate.value && model.info.translates
             // Far more time than any phone needs, so nothing waits forever.
             val watchdog = scope.launch {
@@ -202,7 +208,20 @@ class Engine(
     private fun unload() {
         val old = synchronized(loadedLock) { loaded.also { loaded = null } } ?: return
         Native.close(old.handle)
+        detector?.close()
+        detector = null
         generation++
+    }
+
+    /** The language for this clip: heard when the user ticked several, else as set. */
+    private fun chooseLanguage(info: ModelInfo, pcm: FloatArray, hints: List<String>): String? {
+        val setting = settings.languages.value
+        val candidates = LanguageChoice.candidates(info, setting)
+        if (candidates.size > 1) {
+            if (detector == null) detector = LanguageDetector.open(detectorStore, Cpu.threads)
+            detector?.detect(pcm, candidates)?.let { lastDetected = candidates[it] }
+        }
+        return LanguageChoice.resolve(info, setting, hints, lastDetected)
     }
 
     private fun scheduleUnload() {
@@ -244,7 +263,7 @@ class Engine(
     suspend fun openStream(): LiveStream? {
         val opened = turn(Priority.SUBTITLES) { number ->
             val model = ensureLoaded()
-            val language = LanguageChoice.resolve(model.info, settings.language.value, phoneLanguages())
+            val language = LanguageChoice.resolve(model.info, settings.languages.value, phoneLanguages(), lastDetected)
             val translate = settings.translate.value && model.info.translates
             streaming = model.info.streams && !translate && Native.streamBegin(model.handle, number, language) == Native.OK
             if (streaming) generation else -1

@@ -42,6 +42,8 @@
     <string name="key_backspace">Стереть</string>
     <string name="key_switch">Сменить клавиатуру</string>
     <string name="key_space">Пробел</string>
+    <string name="key_punctuation">Знаки препинания</string>
+    <string name="key_more_punctuation">Другие знаки препинания</string>
     <string name="key_new_line">Новая строка</string>
     <string name="key_search">Найти</string>
     <string name="key_send">Отправить</string>
@@ -114,6 +116,16 @@
     <string name="language_automatic">Автоматически</string>
     <string name="language_automatic_text">Модель сама определяет язык</string>
     <string name="language_automatic_phone">Этой модели нужно знать язык. Используется язык телефона.</string>
+    <string name="done">Готово</string>
+    <string name="language_limit">Не более %1$d языков</string>
+    <string name="detection">Определение языка</string>
+    <string name="detection_missing">Различает выбранные языки. Скачайте модель (%1$s) и откройте файл в этом приложении.</string>
+    <string name="detection_ready">Включено. Различает выбранные языки. Нажмите, чтобы удалить.</string>
+    <string name="detection_remove_title">Удалить определение языка?</string>
+    <string name="detection_warning">Чтобы использовать несколько языков, приложению нужна модель определения языка (%1$s). Скачайте её и откройте файл в этом приложении. Пока этого нет, языки не различаются.</string>
+    <string name="detection_download">Скачать</string>
+    <string name="language_ignored">Эта модель сама определяет язык и игнорирует ваш выбор. Чтобы выбранные языки учитывались, используйте Canary или Whisper.</string>
+    <string name="detection_remove_text">Без неё используется первый выбранный язык. Её можно скачать снова.</string>
     <string name="translate">Переводить на английский</string>
     <string name="translate_text">Говорите на любом из её языков и получайте английский текст</string>
     <string name="speed_test">Проверка скорости</string>
@@ -146,6 +158,8 @@
     <string name="record_when_hidden_text">Закрытие клавиатуры не прерывает запись. Текст сохраняется для вас.</string>
     <string name="select_inserted">Выделять вставленный текст</string>
     <string name="select_inserted_text">Одно нажатие на клавишу стирания удаляет его</string>
+    <string name="punctuation_key">Клавиша знаков препинания</string>
+    <string name="punctuation_key_text">Нажмите для точки, удерживайте для других знаков</string>
     <string name="subtitle_length">Длина субтитров</string>
     <string name="appearance">Оформление</string>
     <string name="theme_system">Как в системе</string>

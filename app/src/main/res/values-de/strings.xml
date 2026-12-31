@@ -42,6 +42,8 @@
     <string name="key_backspace">Löschen</string>
     <string name="key_switch">Tastatur wechseln</string>
     <string name="key_space">Leerzeichen</string>
+    <string name="key_punctuation">Satzzeichen</string>
+    <string name="key_more_punctuation">Weitere Satzzeichen</string>
     <string name="key_new_line">Neue Zeile</string>
     <string name="key_search">Suchen</string>
     <string name="key_send">Senden</string>
@@ -114,6 +116,16 @@
     <string name="language_automatic">Automatisch</string>
     <string name="language_automatic_text">Das Modell erkennt die Sprache selbst</string>
     <string name="language_automatic_phone">Dieses Modell muss die Sprache kennen. Es benutzt die deines Handys.</string>
+    <string name="done">Fertig</string>
+    <string name="language_limit">Höchstens %1$d Sprachen</string>
+    <string name="detection">Spracherkennung</string>
+    <string name="detection_missing">Unterscheidet deine Sprachen. Lade sie herunter (%1$s) und öffne die Datei mit dieser App.</string>
+    <string name="detection_ready">An. Unterscheidet deine Sprachen. Tippen zum Entfernen.</string>
+    <string name="detection_remove_title">Spracherkennung entfernen?</string>
+    <string name="detection_warning">Um mehrere Sprachen zu nutzen, braucht die App das Spracherkennungs-Modell (%1$s). Lade es herunter und öffne die Datei mit dieser App. Bis dahin werden deine Sprachen nicht unterschieden.</string>
+    <string name="detection_download">Herunterladen</string>
+    <string name="language_ignored">Dieses Modell erkennt die Sprache selbst und ignoriert deine Auswahl. Damit deine gewählten Sprachen gelten, nimm Canary oder Whisper.</string>
+    <string name="detection_remove_text">Ohne sie wird die erste gewählte Sprache benutzt. Du kannst sie erneut herunterladen.</string>
     <string name="translate">Ins Englische übersetzen</string>
     <string name="translate_text">Sprich eine seiner Sprachen und erhalte englischen Text</string>
     <string name="speed_test">Geschwindigkeitstest</string>
@@ -146,6 +158,8 @@
     <string name="record_when_hidden_text">Das Schließen der Sprachtastatur beendet die Aufnahme nicht. Der Text wird für dich aufgehoben.</string>
     <string name="select_inserted">Eingefügten Text markieren</string>
     <string name="select_inserted_text">Ein Tipp auf die Löschtaste entfernt ihn wieder</string>
+    <string name="punctuation_key">Satzzeichentaste</string>
+    <string name="punctuation_key_text">Tippen für einen Punkt, gedrückt halten für weitere Zeichen</string>
     <string name="subtitle_length">Länge der Untertitel</string>
     <string name="appearance">Aussehen</string>
     <string name="theme_system">Wie das System</string>

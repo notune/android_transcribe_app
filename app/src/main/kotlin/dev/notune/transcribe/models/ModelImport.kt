@@ -27,6 +27,7 @@ import kotlin.coroutines.coroutineContext
 class ModelImport(
     private val context: Context,
     private val store: ModelStore,
+    private val detector: DetectorStore,
     private val engine: Engine,
     private val scope: CoroutineScope,
 ) {
@@ -91,6 +92,7 @@ class ModelImport(
     }
 
     private suspend fun import(source: Uri, name: String): State {
+        if (LanguageDetection.isFile(name)) return importDetector(source)
         val title = store.titleOf(ModelStore.idFor(name))
         _state.value = State.Copying(title, -1f)
         val part = store.newPartFile()
@@ -102,6 +104,23 @@ class ModelImport(
             return State.Done(model.title)
         } finally {
             part.delete()  // already gone when the import worked
+        }
+    }
+
+    /** The language detection model has a known size and checksum, so no test run is needed. */
+    private suspend fun importDetector(source: Uri): State {
+        val title = LanguageDetection.TITLE
+        _state.value = State.Copying(title, -1f)
+        val part = store.newPartFile()
+        try {
+            copy(source, part, title)?.let { return it }
+            _state.value = State.Checking(title)
+            if (part.length() < LanguageDetection.SIZE) return State.Failed(Problem.INCOMPLETE)
+            if (!detector.isGenuine(part)) return State.Failed(Problem.NOT_A_MODEL)
+            detector.install(part)
+            return State.Done(title)
+        } finally {
+            part.delete()
         }
     }
 

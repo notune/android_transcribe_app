@@ -30,6 +30,7 @@ height="80">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%2
 - **Speech recognition service** for apps that use Android's `SpeechRecognizer`
 - **Live subtitles** for videos, podcasts and other sound (Android 10 and newer)
 - **Text from audio and video files**, also from recordings that last for hours
+- **Up to 3 spoken languages**: tick the languages you speak and a small detection model (27 MB, downloaded on request in your browser) picks the right one for each phrase
 - **Models**: open a `.gguf` file for [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) with the app, switch between models, measure their speed. Some translate into English.
 
 The included model understands 25 languages: Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, Swedish and Ukrainian. Models for more languages can be added.

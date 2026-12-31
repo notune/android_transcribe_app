@@ -1,6 +1,6 @@
 package dev.notune.transcribe.engine
 
-/** The functions of native.cpp. Only [Engine], [Vad] and the model check use them. */
+/** The functions of native.cpp. Only [Engine], [Vad], [LanguageDetector] and the model check use them. */
 internal object Native {
     const val OK = 0
     const val ABORTED = 13
@@ -35,4 +35,9 @@ internal object Native {
     external fun vadFeed(handle: Long, pcm: FloatArray, count: Int): FloatArray?
     external fun vadReset(handle: Long)
     external fun vadClose(handle: Long)
+
+    external fun langidOpen(path: String, threads: Int): Long
+    /** The position in [allowed] of the most likely language, or -1 when the clip is too short to tell. */
+    external fun langidRun(handle: Long, pcm: FloatArray, count: Int, allowed: Array<String>): Int
+    external fun langidClose(handle: Long)
 }

@@ -44,6 +44,7 @@ fun SettingsScreen(activity: MainActivity) {
             SwitchRow(stringResource(R.string.record_on_open), stringResource(R.string.record_on_open_text), null, settings.recordOnOpen)
             SwitchRow(stringResource(R.string.record_when_hidden), stringResource(R.string.record_when_hidden_text), null, settings.recordWhenHidden)
             SwitchRow(stringResource(R.string.select_inserted), stringResource(R.string.select_inserted_text), null, settings.selectInsertedText)
+            SwitchRow(stringResource(R.string.punctuation_key), stringResource(R.string.punctuation_key_text), null, settings.punctuationKey)
         }
         SectionCard {
             SectionTitle(stringResource(R.string.subtitles))

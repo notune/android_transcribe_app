@@ -7,6 +7,7 @@ Offline Voice Input contains the following works.
 | [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp), changed as described in `third_party/patches` | the transcribe.cpp authors | MIT | all editions |
 | [ggml](https://github.com/ggml-org/ggml) | the ggml authors | MIT | all editions |
 | [Silero VAD](https://github.com/snakers4/silero-vad) | Silero Team | MIT | all editions |
+| [VoxLingua107 ECAPA](https://huggingface.co/handy-computer/lang-id-voxlingua107-ecapa-gguf) (language detection), converted by handy-computer from the [SpeechBrain](https://huggingface.co/speechbrain/lang-id-voxlingua107-ecapa) model | SpeechBrain | Apache-2.0 | downloaded on request, not part of the app |
 | [miniz](https://github.com/richgel999/miniz) | Rich Geldreich and others | MIT | all editions |
 | [Parakeet Ultra](https://huggingface.co/moondream/parakeet-ultra), 4-bit version by [handy-computer](https://huggingface.co/handy-computer/parakeet-ultra-gguf), some tensors stored in another format | Moondream, NVIDIA | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | editions with a model |
 | [AndroidX and Jetpack Compose](https://developer.android.com/jetpack/androidx) | The Android Open Source Project | Apache-2.0 | all editions |

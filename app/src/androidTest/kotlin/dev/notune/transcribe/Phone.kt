@@ -103,9 +103,10 @@ object Phone {
         shell("pm grant ${context.packageName} android.permission.RECORD_AUDIO")
         onMain {
             app.settings.run {
-                for (setting in listOf(recordOnOpen, stopAfterPause, recordWhenHidden, selectInsertedText, translate)) setting.value = false
+                for (setting in listOf(recordOnOpen, stopAfterPause, recordWhenHidden, selectInsertedText, punctuationKey, translate)) setting.value = false
+                punctuationMark.value = "."
                 pauseOtherAudio.value = true
-                language.value = "auto"
+                languages.value = emptyList()
             }
             app.pendingText.take()
         }

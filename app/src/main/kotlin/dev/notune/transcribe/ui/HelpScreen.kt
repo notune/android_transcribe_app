@@ -71,6 +71,7 @@ private val works = listOf(
     Work("transcribe.cpp, ggml", "transcribe.cpp authors, ggml authors", "MIT", "https://github.com/handy-computer/transcribe.cpp"),
     Work("Parakeet Ultra", "Moondream, NVIDIA", "CC-BY-4.0", "https://huggingface.co/moondream/parakeet-ultra"),
     Work("Silero VAD", "Silero Team", "MIT", "https://github.com/snakers4/silero-vad"),
+    Work("VoxLingua107 ECAPA (on request)", "SpeechBrain", "Apache-2.0", "https://huggingface.co/handy-computer/lang-id-voxlingua107-ecapa-gguf"),
     Work("AndroidX, Jetpack Compose", "The Android Open Source Project", "Apache-2.0", "https://developer.android.com/jetpack/androidx"),
     Work("Kotlin, kotlinx.coroutines", "JetBrains", "Apache-2.0", "https://github.com/Kotlin/kotlinx.coroutines"),
     Work("Material Symbols", "Google", "Apache-2.0", "https://fonts.google.com/icons"),

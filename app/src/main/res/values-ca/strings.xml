@@ -42,6 +42,8 @@
     <string name="key_backspace">Esborra</string>
     <string name="key_switch">Canvia de teclat</string>
     <string name="key_space">Espai</string>
+    <string name="key_punctuation">Puntuació</string>
+    <string name="key_more_punctuation">Més signes de puntuació</string>
     <string name="key_new_line">Línia nova</string>
     <string name="key_search">Cerca</string>
     <string name="key_send">Envia</string>
@@ -114,6 +116,16 @@
     <string name="language_automatic">Automàtica</string>
     <string name="language_automatic_text">El model reconeix la llengua pel seu compte</string>
     <string name="language_automatic_phone">Aquest model necessita saber quina llengua s’utilitza. Fa servir la llengua del telèfon.</string>
+    <string name="done">Fet</string>
+    <string name="language_limit">Fins a %1$d llengües</string>
+    <string name="detection">Detecció de llengua</string>
+    <string name="detection_missing">Distingeix les teves llengües. Baixa-la (%1$s) i obre el fitxer amb aquesta app.</string>
+    <string name="detection_ready">Activada. Distingeix les teves llengües. Toca per treure-la.</string>
+    <string name="detection_remove_title">Voleu treure la detecció de llengua?</string>
+    <string name="detection_warning">Per usar diverses llengües, l\'app necessita el model de detecció de llengua (%1$s). Baixa\'l i obre el fitxer amb aquesta app. Fins llavors no es distingeixen les teves llengües.</string>
+    <string name="detection_download">Baixa</string>
+    <string name="language_ignored">Aquest model detecta la llengua per si mateix i ignora la teva tria. Perquè compti la teva tria, usa Canary o Whisper.</string>
+    <string name="detection_remove_text">Sense ella s\'usa la primera llengua triada. Pots tornar a baixar-la.</string>
     <string name="translate">Tradueix a l’anglès</string>
     <string name="translate_text">Parla en qualsevol de les llengües compatibles i obtén el text en anglès</string>
     <string name="speed_test">Prova de velocitat</string>
@@ -146,6 +158,8 @@
     <string name="record_when_hidden_text">Tancar el teclat de veu no atura la gravació. El text es conserva.</string>
     <string name="select_inserted">Selecciona el text inserit</string>
     <string name="select_inserted_text">Una sola pulsació de retrocés l’esborra</string>
+    <string name="punctuation_key">Tecla de puntuació</string>
+    <string name="punctuation_key_text">Toca per a un punt, mantén premut per a més signes</string>
     <string name="subtitle_length">Longitud dels subtítols</string>
     <string name="appearance">Aparença</string>
     <string name="theme_system">Com el sistema</string>

@@ -19,11 +19,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -53,6 +55,7 @@ import dev.notune.transcribe.engine.ModelInfo
 import dev.notune.transcribe.models.Catalog
 import dev.notune.transcribe.models.CatalogModel
 import dev.notune.transcribe.models.InstalledModel
+import dev.notune.transcribe.models.LanguageDetection
 import dev.notune.transcribe.models.ModelImport
 import dev.notune.transcribe.models.ModelStore
 import dev.notune.transcribe.models.SpeedTest
@@ -70,6 +73,7 @@ fun ModelsScreen(activity: MainActivity) {
     val info by produceState<ModelInfo?>(null, selected) { value = selected?.let { app.models.info(it) } }
     var deleting by remember { mutableStateOf<InstalledModel?>(null) }
     var choosingLanguage by rememberSaveable { mutableStateOf(false) }
+    var removingDetector by rememberSaveable { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { file ->
         if (file != null) app.modelImport.start(file)
     }
@@ -116,22 +120,45 @@ fun ModelsScreen(activity: MainActivity) {
         }
 
         if (selected != null) {
-            val setting by app.settings.language.flow.collectAsStateWithLifecycle()
+            val setting by app.settings.languages.flow.collectAsStateWithLifecycle()
+            val detectorPresent by app.detector.present.collectAsStateWithLifecycle()
             val translate by app.settings.translate.flow.collectAsStateWithLifecycle()
             SectionCard {
                 SectionTitle(stringResource(R.string.language))
                 val automatic = stringResource(R.string.language_automatic)
-                val shown = info?.let { if (setting == LanguageChoice.AUTOMATIC) null else LanguageChoice.find(it, setting) }
+                val locale = currentLocale()
+                val shown = info?.let { LanguageChoice.candidates(it, setting) }.orEmpty()
                 ListRow(
                     stringResource(R.string.spoken_language),
                     icon = R.drawable.ic_language,
                     supporting = when {
                         info?.languages?.size == 1 -> languageName(info!!.languages[0])
-                        shown != null -> languageName(shown)
+                        shown.isNotEmpty() -> shown.joinToString(", ") { languageName(it, locale) }
                         else -> automatic
                     },
                     onClick = if ((info?.languages?.size ?: 0) > 1) ({ choosingLanguage = true }) else null,
                 )
+                if (info?.ignoresLanguage == true) {
+                    Text(
+                        stringResource(R.string.language_ignored),
+                        Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                if (shown.size > 1) {
+                    if (detectorPresent) {
+                        ListRow(
+                            stringResource(R.string.detection), icon = R.drawable.ic_language,
+                            supporting = stringResource(R.string.detection_ready), onClick = { removingDetector = true },
+                        )
+                    } else {
+                        ListRow(
+                            stringResource(R.string.detection), icon = R.drawable.ic_open_in_new,
+                            supporting = stringResource(R.string.detection_missing, size(LanguageDetection.SIZE)),
+                            onClick = { activity.openInBrowser(LanguageDetection.URL) },
+                        )
+                    }
+                }
                 if (info?.translates == true) {
                     SwitchRow(
                         stringResource(R.string.translate), stringResource(R.string.translate_text), R.drawable.ic_translate, translate,
@@ -184,8 +211,29 @@ fun ModelsScreen(activity: MainActivity) {
             dismissButton = { TextButton({ deleting = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+    if (removingDetector) {
+        AlertDialog(
+            onDismissRequest = { removingDetector = false },
+            title = { Text(stringResource(R.string.detection_remove_title)) },
+            text = { Text(stringResource(R.string.detection_remove_text)) },
+            confirmButton = {
+                TextButton({
+                    app.detector.delete()
+                    removingDetector = false
+                }) { Text(stringResource(R.string.delete)) }
+            },
+            dismissButton = { TextButton({ removingDetector = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
     if (choosingLanguage) {
-        info?.let { LanguageDialog(it, app.settings.language.value, onChoose = { code -> app.settings.language.value = code; choosingLanguage = false }) { choosingLanguage = false } }
+        val current by app.settings.languages.flow.collectAsStateWithLifecycle()
+        val detectorPresent by app.detector.present.collectAsStateWithLifecycle()
+        info?.let {
+            LanguageDialog(
+                it, current, detectorPresent, onChange = { app.settings.languages.value = it },
+                onDownload = { activity.openInBrowser(LanguageDetection.URL) },
+            ) { choosingLanguage = false }
+        }
     }
 }
 
@@ -321,7 +369,9 @@ private fun CatalogRow(model: CatalogModel, present: Boolean, onDownload: () -> 
 }
 
 @Composable
-private fun LanguageDialog(info: ModelInfo, current: String, onChoose: (String) -> Unit, onDismiss: () -> Unit) {
+private fun LanguageDialog(
+    info: ModelInfo, current: List<String>, detectorPresent: Boolean, onChange: (List<String>) -> Unit, onDownload: () -> Unit, onDismiss: () -> Unit,
+) {
     val locale = currentLocale()
     val automatic = stringResource(R.string.language_automatic)
     val automaticText = stringResource(if (info.detectsLanguage) R.string.language_automatic_text else R.string.language_automatic_phone)
@@ -329,26 +379,46 @@ private fun LanguageDialog(info: ModelInfo, current: String, onChoose: (String) 
         val collator = java.text.Collator.getInstance(locale)
         info.languages.sortedWith { a, b -> collator.compare(languageName(a, locale), languageName(b, locale)) }
     }
-    val chosen = if (current == LanguageChoice.AUTOMATIC) null else LanguageChoice.find(info, current)
+    val chosen = LanguageChoice.candidates(info, current)
+    val full = chosen.size >= LanguageChoice.MAX
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.spoken_language)) },
         text = {
-            LazyColumn(Modifier.selectableGroup()) {
-                item { Choice(automatic, automaticText, chosen == null) { onChoose(LanguageChoice.AUTOMATIC) } }
-                items(codes) { code -> Choice(languageName(code, locale), null, chosen == code) { onChoose(code) } }
+            LazyColumn {
+                if (chosen.isNotEmpty() && !detectorPresent) item {
+                    Surface(Modifier.fillMaxWidth().padding(bottom = 8.dp), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.errorContainer) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text(
+                                stringResource(R.string.detection_warning, Formatter.formatShortFileSize(LocalContext.current, LanguageDetection.SIZE)),
+                                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                            TextButton(onDownload) { Text(stringResource(R.string.detection_download)) }
+                        }
+                    }
+                }
+                item { Choice(automatic, automaticText, chosen.isEmpty(), Role.RadioButton) { onChange(emptyList()) } }
+                items(codes) { code ->
+                    val ticked = code in chosen
+                    Choice(
+                        languageName(code, locale), if (!ticked && full) stringResource(R.string.language_limit, LanguageChoice.MAX) else null,
+                        ticked, Role.Checkbox, enabled = ticked || !full,
+                    ) { onChange(if (ticked) chosen - code else chosen + code) }
+                }
             }
         },
-        confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.close)) } },
+        confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.done)) } },
     )
 }
 
 @Composable
-internal fun Choice(text: String, supporting: String?, selected: Boolean, onClick: () -> Unit) = Row(
-    Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected, role = Role.RadioButton, onClick = onClick).padding(vertical = 8.dp),
+internal fun Choice(
+    text: String, supporting: String?, selected: Boolean, role: Role = Role.RadioButton, enabled: Boolean = true, onClick: () -> Unit,
+) = Row(
+    Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected, enabled = enabled, role = role, onClick = onClick).padding(vertical = 8.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    RadioButton(selected, onClick = null)
+    if (role == Role.Checkbox) Checkbox(selected, onCheckedChange = null, enabled = enabled) else RadioButton(selected, onClick = null)
     Column(Modifier.padding(start = 16.dp)) {
         Text(text, style = MaterialTheme.typography.bodyLarge)
         if (supporting != null) Text(supporting, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

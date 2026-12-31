@@ -280,6 +280,24 @@ class KeyboardTest {
         assertEquals(idle, places())
     }
 
+    @Test fun punctuationKeyOnlyWhenChosen() {
+        focus(page.note)
+        assertFalse(Phone.isShown(Phone.text(R.string.key_punctuation)))
+        Phone.onMain { Phone.app.settings.punctuationKey.value = true }
+        set(page.note, "Word ")
+        Phone.find(R.string.key_punctuation).click()
+        Phone.waitUntil("a full stop: ${content(page.note)}") { content(page.note) == "Word." }
+        Phone.find(R.string.key_punctuation).longClick()
+        val mark = Phone.device.wait(Until.findObject(By.text("?")), 3000)
+        mark.click()
+        Phone.waitUntil("a question mark: ${content(page.note)}") { content(page.note) == "Word.?" }
+        assertFalse(Phone.device.hasObject(By.text(";")))  // the marks close again
+        // The key now types the mark that was picked last.
+        Phone.find(R.string.key_punctuation).click()
+        Phone.waitUntil("the same mark again: ${content(page.note)}") { content(page.note) == "Word.??" }
+        assertEquals("?", Phone.onMain { Phone.app.settings.punctuationMark.value })
+    }
+
     private fun waitOrNothing() = Phone.waitUntil("finished", 30) { Phone.isShown(Phone.text(R.string.record)) }
 
     @Test fun switchKeyGoesBackToTheOtherKeyboard() {

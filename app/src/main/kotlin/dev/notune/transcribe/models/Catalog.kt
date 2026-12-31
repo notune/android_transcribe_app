@@ -70,3 +70,20 @@ object Catalog {
 
     fun byFileName(name: String): CatalogModel? = models.firstOrNull { it.fileName.equals(name, ignoreCase = true) }
 }
+
+/**
+ * The small model that tells which of the chosen languages is spoken. It is not a
+ * speech model: the app keeps it apart, and only links to it like the others.
+ * The link names one revision, so size and checksum stay true.
+ */
+object LanguageDetection {
+    const val TITLE = "Language detection"
+    const val FILE_NAME = "lang-id-voxlingua107-ecapa-Q8_0.gguf"
+    const val SIZE = 26_693_632L
+    const val SHA256 = "063e6cb0af3d53085fc7d68356dfde5ecee2ffa7bc79855f7e4ff930081bfe3a"
+    private const val REVISION = "e59f0f3847e77723b7d58447ef9456fa0c7e9436"
+    const val URL = "https://huggingface.co/handy-computer/lang-id-voxlingua107-ecapa-gguf/resolve/$REVISION/$FILE_NAME"
+
+    /** Whether [name], as a browser saves it, is this model. */
+    fun isFile(name: String) = name.equals(FILE_NAME, ignoreCase = true)
+}

@@ -33,6 +33,18 @@ class TextJoinerTest {
         assertEquals(" he said", TextJoiner.fit("\"Yes\"", "he said", null))
     }
 
+    @Test fun marksTakeTheSpaceBeforeThem() {
+        assertEquals(1, TextJoiner.spacesBeforeMark("word ", "."))
+        assertEquals(1, TextJoiner.spacesBeforeMark("word ", "?"))
+        assertEquals(0, TextJoiner.spacesBeforeMark("word", "."))
+        assertEquals(0, TextJoiner.spacesBeforeMark("word  ", "."))
+        assertEquals(0, TextJoiner.spacesBeforeMark("word\n", "."))
+        assertEquals(0, TextJoiner.spacesBeforeMark(" ", "."))
+        assertEquals(0, TextJoiner.spacesBeforeMark(null, "."))
+        assertEquals(0, TextJoiner.spacesBeforeMark("word ", "("))
+        assertEquals(0, TextJoiner.spacesBeforeMark("word ", "-"))
+    }
+
     @Test fun languagesWithoutSpaces() {
         assertEquals("明日", TextJoiner.fit("今日", "明日", "は"))
         assertEquals("สวัสดี", TextJoiner.fit("ครับ", "สวัสดี", null))

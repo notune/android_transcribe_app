@@ -42,6 +42,8 @@
     <string name="key_backspace">Cancella</string>
     <string name="key_switch">Cambia tastiera</string>
     <string name="key_space">Spazio</string>
+    <string name="key_punctuation">Punteggiatura</string>
+    <string name="key_more_punctuation">Altra punteggiatura</string>
     <string name="key_new_line">Nuova riga</string>
     <string name="key_search">Cerca</string>
     <string name="key_send">Invia</string>
@@ -114,6 +116,16 @@
     <string name="language_automatic">Automatica</string>
     <string name="language_automatic_text">Il modello riconosce la lingua da solo</string>
     <string name="language_automatic_phone">Questo modello deve conoscere la lingua. Usa quella del telefono.</string>
+    <string name="done">Fatto</string>
+    <string name="language_limit">Fino a %1$d lingue</string>
+    <string name="detection">Riconoscimento della lingua</string>
+    <string name="detection_missing">Distingue le tue lingue. Scaricalo (%1$s) e apri il file con questa app.</string>
+    <string name="detection_ready">Attivo. Distingue le tue lingue. Tocca per rimuoverlo.</string>
+    <string name="detection_remove_title">Rimuovere il riconoscimento della lingua?</string>
+    <string name="detection_warning">Per usare più lingue, l\'app ha bisogno del modello di riconoscimento della lingua (%1$s). Scaricalo e apri il file con questa app. Fino ad allora le tue lingue non vengono distinte.</string>
+    <string name="detection_download">Scarica</string>
+    <string name="language_ignored">Questo modello riconosce la lingua da solo e ignora la tua scelta. Perché contino le tue lingue, usa Canary o Whisper.</string>
+    <string name="detection_remove_text">Senza, viene usata la prima lingua scelta. Puoi scaricarlo di nuovo.</string>
     <string name="translate">Traduci in inglese</string>
     <string name="translate_text">Parla in una delle sue lingue e ottieni testo in inglese</string>
     <string name="speed_test">Test di velocità</string>
@@ -146,6 +158,8 @@
     <string name="record_when_hidden_text">Chiudere la tastiera vocale non interrompe la registrazione. Il testo viene conservato per te.</string>
     <string name="select_inserted">Seleziona il testo inserito</string>
     <string name="select_inserted_text">Un tocco su cancella lo rimuove</string>
+    <string name="punctuation_key">Tasto punteggiatura</string>
+    <string name="punctuation_key_text">Tocca per un punto, tieni premuto per altri segni</string>
     <string name="subtitle_length">Lunghezza dei sottotitoli</string>
     <string name="appearance">Aspetto</string>
     <string name="theme_system">Come il sistema</string>
