@@ -25,6 +25,15 @@ internal class Answer(private val activity: Activity) {
     val canDeliver = activity.callingActivity != null || pendingIntent != null
 
     /**
+     * The package that asked for speech, from a source the caller cannot choose.
+     * The referrer is deliberately excluded: a caller can set it to any package.
+     */
+    val callerPackage: String? get() = activity.callingPackage ?: pendingIntent?.creatorPackage
+
+    /** True when the caller asked for the result through a PendingIntent instead. */
+    val waitsForResult: Boolean get() = pendingIntent != null
+
+    /**
      * Keyboards ask on behalf of a text field that may have lost its focus by
      * now, so their text goes to the clipboard as well.
      */

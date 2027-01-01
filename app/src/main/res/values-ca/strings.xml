@@ -221,4 +221,12 @@
         <item quantity="many">%1$d línies</item>
         <item quantity="other">%1$d línies</item>
     </plurals>
+    <string name="section_a11y">Inserció directa de text (opcional)</string>
+    <string name="desc_a11y">A Android 17, SwiftKey pot perdre el resultat del panell de veu. Quan s’activa, el panell copia el text al portapapers i fa servir un servei d’accessibilitat per enganxar-lo al camp de text amb el focus. El servei només escriu; no llegeix ni desa mai el contingut dels camps i omet els camps de contrasenya. Si la inserció falla, el text es queda al portapapers.</string>
+    <string name="a11y_enable">Activa la inserció directa</string>
+    <string name="a11y_settings">Configuració d’accessibilitat</string>
+    <string name="a11y_consent_title">Permís d’accessibilitat</string>
+    <string name="a11y_consent_body">La inserció directa fa servir un servei d’accessibilitat d’Android per enganxar el resultat del panell de veu al camp de text amb el focus quan SwiftKey el perd a Android 17.\n\nEl text es copia primer al portapapers perquè l’acció d’enganxar l’utilitza.\n\nQuè fa:\n• Escriu el text transcrit al camp editable visible amb el focus (o a l’únic camp editable visible si no hi ha focus)\n• Omet els camps de contrasenya\n\nQuè NO fa:\n• Llegir ni desar el contingut dels camps\n• Accedir a camps fora de la finestra activa\n\nEt portarem a la configuració d’accessibilitat per activar el servei.</string>
+    <string name="a11y_consent_accept">Entesos, continua</string>
+    <string name="a11y_service_description">Enganxa el resultat del panell de veu quan SwiftKey el perd a Android 17. Només escriu text; no llegeix mai el contingut dels camps.</string>
 </resources>

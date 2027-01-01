@@ -161,6 +161,8 @@ class MainActivity : ComponentActivity() {
     fun openAppSettings(packageName: String = this.packageName) =
         openSystem(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
 
+    fun openAccessibilitySettings() = openSystem(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+
     /** The app has no internet access. The browser does the download. */
     fun openInBrowser(url: String) = openSystem(Intent(Intent.ACTION_VIEW, url.toUri()))
 

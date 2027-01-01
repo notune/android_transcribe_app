@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.speech.RecognizerIntent
@@ -18,6 +19,7 @@ import androidx.core.app.ActivityCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import dev.notune.transcribe.accessibility.InsertionAccessibilityService
 import dev.notune.transcribe.app
 import dev.notune.transcribe.dictation.Clipboard
 import dev.notune.transcribe.dictation.Dictation
@@ -59,6 +61,28 @@ class PanelActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         answer = Answer(this)
         answer.prepare(session.dictation.value?.state?.value)
+
+        // Keep SwiftKey's editor connection alive while the voice panel takes
+        // the screen, but only when the accessibility fallback will handle the
+        // result. The manifest's stateAlwaysHidden would otherwise ask the
+        // system to hide the keyboard when this window gains focus, tearing down
+        // the field's input connection even if this panel is not the IME target.
+        // These flags can stop SwiftKey's native result path from committing, so
+        // they must not apply when the fallback is unavailable.
+        val useAccessibilityFallback = shouldUseAccessibilityForSwiftKey(
+            sdk = Build.VERSION.SDK_INT,
+            callerPackage = answer.callerPackage,
+            waitsForResult = answer.waitsForResult,
+            consent = app.settings.accessibilityInsertion.value,
+            connected = InsertionAccessibilityService.isReady(),
+        )
+        if (useAccessibilityFallback) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
+            window.setSoftInputMode(
+                WindowManager.LayoutParams.SOFT_INPUT_STATE_UNCHANGED or
+                    WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING,
+            )
+        }
 
         if (savedInstanceState != null && session.dictation.value == null && session.missing.value == null && hasMicrophone()) {
             // The system ended the app in between. Never start recording out of the blue.
@@ -122,11 +146,36 @@ class PanelActivity : ComponentActivity() {
     }
 
     private fun deliver(state: Finished.Text) {
+        if (insertDirectly(state)) return
         val copied = answer.copies && Clipboard.copy(this, state.text)
         if (!copied && !answer.canDeliver) app.pendingText.add(state.text)
         session.settled = true
         answer.send(state)
         finish()
+    }
+
+    /**
+     * On Android 17 SwiftKey can receive the panel result but never commit it.
+     * Bypass it by putting the text on the clipboard and letting the optional
+     * accessibility service paste it after this panel closes. Tell SwiftKey
+     * that nothing arrived, so its cancel path cannot insert a delayed copy.
+     */
+    private fun insertDirectly(state: Finished.Text): Boolean {
+        val useFallback = shouldUseAccessibilityForSwiftKey(
+            sdk = Build.VERSION.SDK_INT,
+            callerPackage = answer.callerPackage,
+            waitsForResult = answer.waitsForResult,
+            consent = app.settings.accessibilityInsertion.value,
+            connected = InsertionAccessibilityService.isReady(),
+        )
+        if (!useFallback) return false
+
+        if (!Clipboard.copy(this, state.text)) return false
+        if (!InsertionAccessibilityService.acceptTranscript(state.text)) return false
+        session.settled = true
+        setResult(RESULT_CANCELED)
+        finish()
+        return true
     }
 
     /** After an error or when nothing was recognized. */
@@ -195,4 +244,5 @@ class PanelActivity : ComponentActivity() {
             }
         }
     }
+
 }

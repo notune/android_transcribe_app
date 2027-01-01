@@ -221,4 +221,12 @@
         <item quantity="many">%1$d lignes</item>
         <item quantity="other">%1$d lignes</item>
     </plurals>
+    <string name="section_a11y">Insertion directe du texte (facultatif)</string>
+    <string name="desc_a11y">Sur Android 17, SwiftKey peut perdre le résultat du panneau vocal. Lorsque cette option est activée, le panneau copie le texte dans le presse-papiers et utilise un service d’accessibilité pour le coller dans le champ de texte ayant le focus. Le service écrit uniquement ; il ne lit ni n’enregistre jamais le contenu des champs et ignore les champs de mot de passe. Si l’insertion échoue, le texte reste dans le presse-papiers.</string>
+    <string name="a11y_enable">Activer l’insertion directe</string>
+    <string name="a11y_settings">Paramètres d’accessibilité</string>
+    <string name="a11y_consent_title">Autorisation d’accessibilité</string>
+    <string name="a11y_consent_body">L’insertion directe utilise un service d’accessibilité Android pour coller le résultat du panneau vocal dans le champ de texte ayant le focus lorsque SwiftKey le perd sur Android 17.\n\nLe texte est d’abord copié dans le presse-papiers, car l’action Coller l’utilise.\n\nCe qu’il fait :\n• Écrit le texte transcrit dans le champ modifiable visible ayant le focus (ou dans l’unique champ modifiable visible si aucun champ n’a le focus)\n• Ignore les champs de mot de passe\n\nCe qu’il ne fait PAS :\n• Lire ou enregistrer le contenu des champs\n• Accéder à des champs en dehors de la fenêtre active\n\nVous serez redirigé vers les paramètres d’accessibilité pour activer le service.</string>
+    <string name="a11y_consent_accept">Compris, continuer</string>
+    <string name="a11y_service_description">Colle le résultat du panneau vocal lorsque SwiftKey le perd sur Android 17. Écrit uniquement du texte ; ne lit jamais le contenu des champs.</string>
 </resources>

@@ -1,5 +1,6 @@
 package dev.notune.transcribe.ui
 
+import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,14 +8,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -33,6 +41,8 @@ import kotlin.math.roundToInt
 @Composable
 fun SettingsScreen(activity: MainActivity) {
     val settings = activity.app.settings
+    val accessibilityInsertion by settings.accessibilityInsertion.flow.collectAsStateWithLifecycle()
+    var showAccessibilityConsent by remember { mutableStateOf(false) }
     ScrollScreen(stringResource(R.string.settings), activity::back) {
         SectionCard {
             SectionTitle(stringResource(R.string.settings_recording))
@@ -44,6 +54,30 @@ fun SettingsScreen(activity: MainActivity) {
             SwitchRow(stringResource(R.string.record_on_open), stringResource(R.string.record_on_open_text), null, settings.recordOnOpen)
             SwitchRow(stringResource(R.string.record_when_hidden), stringResource(R.string.record_when_hidden_text), null, settings.recordWhenHidden)
             SwitchRow(stringResource(R.string.select_inserted), stringResource(R.string.select_inserted_text), null, settings.selectInsertedText)
+        }
+        if (Build.VERSION.SDK_INT >= 37) {
+            SectionCard {
+                SectionTitle(stringResource(R.string.section_a11y))
+                Text(
+                    stringResource(R.string.desc_a11y),
+                    Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                SwitchRow(
+                    stringResource(R.string.a11y_enable),
+                    null,
+                    null,
+                    checked = accessibilityInsertion,
+                ) { checked ->
+                    if (checked) showAccessibilityConsent = true else settings.accessibilityInsertion.value = false
+                }
+                ListRow(
+                    stringResource(R.string.a11y_settings),
+                    icon = R.drawable.ic_open_in_new,
+                    onClick = activity::openAccessibilitySettings,
+                )
+            }
         }
         SectionCard {
             SectionTitle(stringResource(R.string.subtitles))
@@ -58,6 +92,30 @@ fun SettingsScreen(activity: MainActivity) {
                 Choice(stringResource(R.string.theme_dark), null, theme == Settings.Theme.DARK) { settings.theme.value = Settings.Theme.DARK }
             }
         }
+    }
+
+    if (showAccessibilityConsent) {
+        AlertDialog(
+            onDismissRequest = { showAccessibilityConsent = false },
+            title = { Text(stringResource(R.string.a11y_consent_title)) },
+            text = {
+                Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
+                    Text(stringResource(R.string.a11y_consent_body))
+                }
+            },
+            confirmButton = {
+                TextButton({
+                    settings.accessibilityInsertion.value = true
+                    showAccessibilityConsent = false
+                    activity.openAccessibilitySettings()
+                }) {
+                    Text(stringResource(R.string.a11y_consent_accept))
+                }
+            },
+            dismissButton = {
+                TextButton({ showAccessibilityConsent = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
     }
 }
 
