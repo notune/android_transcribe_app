@@ -43,9 +43,14 @@ object Catalog {
             R.string.strength_subtitles, "OpenMDW-1.1",
         ),
         CatalogModel(
+            "GigaAM v4", "gigaam-v4-e2e-rnnt-gguf", "gigaam-v4-e2e-rnnt-Q4_K_M.gguf", 143_673_344,
+            languages("ru,en"),
+            R.string.strength_russian, "MIT",
+        ),
+        CatalogModel(
             "GigaAM Multilingual v2", "gigaam-multilingual-v2-e2e-rnnt-gguf", "gigaam-multilingual-v2-e2e-rnnt-Q4_K_M.gguf", 465_101_952,
             languages("ru,en,kk,ky,uz,be,fr,es,ba,ka,hy,ro,tk,az,tg,de,it,nl,pl,pt,tt"),
-            R.string.strength_russian, "MIT",
+            R.string.strength_central_asia, "MIT",
         ),
         CatalogModel(
             "Canary 1B v2", "canary-1b-v2-gguf", "canary-1b-v2-Q4_K_M.gguf", 735_476_448,
