@@ -221,4 +221,12 @@
         <item quantity="many">%1$d righe</item>
         <item quantity="other">%1$d righe</item>
     </plurals>
+    <string name="section_a11y">Inserimento diretto del testo (opzionale)</string>
+    <string name="desc_a11y">Su Android 17, SwiftKey può perdere il risultato del pannello vocale. Se attivato, il pannello copia il testo negli appunti e usa un servizio di accessibilità per incollarlo nel campo di testo con il focus. Il servizio scrive soltanto; non legge né salva mai il contenuto dei campi e salta i campi per password. Se l’inserimento non riesce, il testo resta negli appunti.</string>
+    <string name="a11y_enable">Attiva l’inserimento diretto</string>
+    <string name="a11y_settings">Impostazioni di accessibilità</string>
+    <string name="a11y_consent_title">Autorizzazione di accessibilità</string>
+    <string name="a11y_consent_body">L’inserimento diretto usa un servizio di accessibilità Android per incollare il risultato del pannello vocale nel campo di testo con il focus quando SwiftKey lo perde su Android 17.\n\nIl testo viene prima copiato negli appunti, perché l’azione Incolla li usa.\n\nCosa fa:\n• Scrive il testo trascritto nel campo modificabile visibile con il focus (o nell’unico campo modificabile visibile se nessun campo ha il focus)\n• Salta i campi per password\n\nCosa NON fa:\n• Leggere o salvare il contenuto dei campi\n• Accedere a campi fuori dalla finestra attiva\n\nVerrai portato nelle impostazioni di accessibilità per attivare il servizio.</string>
+    <string name="a11y_consent_accept">Ho capito, continua</string>
+    <string name="a11y_service_description">Incolla il risultato del pannello vocale quando SwiftKey lo perde su Android 17. Scrive solo testo; non legge mai il contenuto dei campi.</string>
 </resources>

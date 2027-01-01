@@ -221,4 +221,12 @@
         <item quantity="many">%1$d linhas</item>
         <item quantity="other">%1$d linhas</item>
     </plurals>
+    <string name="section_a11y">Inserção direta de texto (opcional)</string>
+    <string name="desc_a11y">No Android 17, o SwiftKey pode perder o resultado do painel de voz. Quando ativado, o painel copia o texto para a área de transferência e usa um serviço de acessibilidade para colá-lo no campo de texto em foco. O serviço só escreve; nunca lê nem armazena o conteúdo dos campos e ignora os campos de senha. Se a inserção falhar, o texto permanece na área de transferência.</string>
+    <string name="a11y_enable">Ativar inserção direta</string>
+    <string name="a11y_settings">Configurações de acessibilidade</string>
+    <string name="a11y_consent_title">Permissão de acessibilidade</string>
+    <string name="a11y_consent_body">A inserção direta usa um serviço de acessibilidade do Android para colar o resultado do painel de voz no campo de texto em foco quando o SwiftKey o perde no Android 17.\n\nO texto é copiado primeiro para a área de transferência porque a ação de colar a usa.\n\nO que faz:\n• Escreve o texto transcrito no campo editável visível em foco (ou no único campo editável visível se não houver foco)\n• Ignora os campos de senha\n\nO que NÃO faz:\n• Ler ou armazenar o conteúdo dos campos\n• Acessar campos fora da janela ativa\n\nVocê será levado às configurações de acessibilidade para ativar o serviço.</string>
+    <string name="a11y_consent_accept">Entendi, continuar</string>
+    <string name="a11y_service_description">Cola o resultado do painel de voz quando o SwiftKey o perde no Android 17. Só escreve texto; nunca lê o conteúdo dos campos.</string>
 </resources>

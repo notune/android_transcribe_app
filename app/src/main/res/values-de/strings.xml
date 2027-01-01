@@ -219,4 +219,12 @@
         <item quantity="one">%1$d Zeile</item>
         <item quantity="other">%1$d Zeilen</item>
     </plurals>
+    <string name="section_a11y">Direktes Einfügen von Text (optional)</string>
+    <string name="desc_a11y">Auf Android 17 kann SwiftKey das Ergebnis des Sprachpanels verlieren. Wenn dies aktiviert ist, kopiert das Panel den Text in die Zwischenablage und fügt ihn über einen Bedienungshilfe-Dienst direkt in das fokussierte Textfeld ein. Der Dienst schreibt nur; er liest oder speichert niemals Feldinhalte und überspringt Passwortfelder. Wenn das Einfügen fehlschlägt, bleibt der Text in der Zwischenablage.</string>
+    <string name="a11y_enable">Direktes Einfügen aktivieren</string>
+    <string name="a11y_settings">Einstellungen für Bedienungshilfen</string>
+    <string name="a11y_consent_title">Bedienungshilfe-Berechtigung</string>
+    <string name="a11y_consent_body">Das direkte Einfügen verwendet einen Android-Bedienungshilfe-Dienst, um das Ergebnis des Sprachpanels in das fokussierte Textfeld einzufügen, wenn SwiftKey es auf Android 17 verliert.\n\nDer Text wird zuerst in die Zwischenablage kopiert, weil die Einfügen-Aktion sie verwendet.\n\nWas er tut:\n• Schreibt den transkribierten Text in das aktuell fokussierte, sichtbare bearbeitbare Feld (oder in das einzige sichtbare bearbeitbare Feld, wenn kein Feld fokussiert ist)\n• Überspringt Passwortfelder\n\nWas er NICHT tut:\n• Feldinhalte lesen oder speichern\n• Auf Felder außerhalb des aktiven Fensters zugreifen\n\nDu wirst zu den Bedienungshilfe-Einstellungen weitergeleitet, um den Dienst zu aktivieren.</string>
+    <string name="a11y_consent_accept">Verstanden, weiter</string>
+    <string name="a11y_service_description">Fügt das Ergebnis des Sprachpanels ein, wenn SwiftKey es auf Android 17 verliert. Schreibt nur Text; liest niemals Feldinhalte.</string>
 </resources>

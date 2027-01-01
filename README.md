@@ -46,6 +46,8 @@ The app itself is available in English, German, Spanish, Catalan, French, Italia
 
 The help page in the app explains the steps.
 
+On Android 17, SwiftKey can lose the text that the voice panel returns. In the app settings, turn on **Direct text insertion** and enable the accessibility service if SwiftKey does not insert the result itself. The text is also copied to the clipboard; the service only writes it into a safe editable field and never reads the field's contents. If Android refuses to turn on the service with a “Restricted setting” message, allow restricted settings for Offline Voice Input in the app's Android settings and try again.
+
 ## Editions
 
 | Edition | Gradle flavor | Speech model |

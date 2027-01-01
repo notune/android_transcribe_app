@@ -221,4 +221,12 @@
         <item quantity="one">%1$d line</item>
         <item quantity="other">%1$d lines</item>
     </plurals>
+    <string name="section_a11y">Direct text insertion (optional)</string>
+    <string name="desc_a11y">On Android 17, SwiftKey can lose the result of the voice panel. When this is enabled, the panel copies its text to the clipboard and uses an accessibility service to paste it into the focused text field instead. The service only writes; it never reads or stores field content, and skips password fields. If insertion fails, the text stays on the clipboard.</string>
+    <string name="a11y_enable">Enable direct insertion</string>
+    <string name="a11y_settings">Accessibility settings</string>
+    <string name="a11y_consent_title">Accessibility permission</string>
+    <string name="a11y_consent_body">Direct insertion uses an Android accessibility service to paste the voice panel result into the focused text field when SwiftKey loses it on Android 17.\n\nThe text is copied to the clipboard first because the paste action uses it.\n\nWhat it does:\n• Writes transcribed text to the currently focused, visible editable field (or the only visible editable field when focus is unavailable)\n• Skips password fields\n\nWhat it does NOT do:\n• Read or store any field content\n• Access fields outside the active window\n\nYou will be taken to Accessibility Settings to enable the service.</string>
+    <string name="a11y_consent_accept">I understand, continue</string>
+    <string name="a11y_service_description">Pastes the voice panel result when SwiftKey on Android 17 loses it. Only writes text; never reads field content.</string>
 </resources>

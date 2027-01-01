@@ -34,6 +34,9 @@ class Settings(context: Context) {
     val selectInsertedText = switch("select_inserted_text", false)
     val translate = switch("translate", false)
 
+    /** Optional accessibility fallback for the voice panel result on Android 17. */
+    val accessibilityInsertion = switch("accessibility_insertion", false)
+
     /** The user does not want this app to be the default for voice input. */
     val defaultSkipped = switch("default_skipped", false)
 

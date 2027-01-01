@@ -221,4 +221,12 @@
         <item quantity="many">%1$d líneas</item>
         <item quantity="other">%1$d líneas</item>
     </plurals>
+    <string name="section_a11y">Inserción directa de texto (opcional)</string>
+    <string name="desc_a11y">En Android 17, SwiftKey puede perder el resultado del panel de voz. Cuando se activa, el panel copia el texto al portapapeles y usa un servicio de accesibilidad para pegarlo en el campo de texto enfocado. El servicio solo escribe; nunca lee ni guarda el contenido de los campos y omite los campos de contraseña. Si la inserción falla, el texto permanece en el portapapeles.</string>
+    <string name="a11y_enable">Activar inserción directa</string>
+    <string name="a11y_settings">Ajustes de accesibilidad</string>
+    <string name="a11y_consent_title">Permiso de accesibilidad</string>
+    <string name="a11y_consent_body">La inserción directa usa un servicio de accesibilidad de Android para pegar el resultado del panel de voz en el campo de texto enfocado cuando SwiftKey lo pierde en Android 17.\n\nEl texto se copia primero al portapapeles porque la acción de pegar lo usa.\n\nQué hace:\n• Escribe el texto transcrito en el campo editable visible enfocado (o en el único campo editable visible si no hay foco)\n• Omite los campos de contraseña\n\nQué NO hace:\n• Leer ni guardar el contenido de los campos\n• Acceder a campos fuera de la ventana activa\n\nTe llevaremos a los ajustes de accesibilidad para activar el servicio.</string>
+    <string name="a11y_consent_accept">Entendido, continuar</string>
+    <string name="a11y_service_description">Pega el resultado del panel de voz cuando SwiftKey lo pierde en Android 17. Solo escribe texto; nunca lee el contenido de los campos.</string>
 </resources>
