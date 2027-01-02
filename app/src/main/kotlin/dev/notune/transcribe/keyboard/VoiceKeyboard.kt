@@ -42,6 +42,7 @@ open class VoiceKeyboard : InputMethodService() {
     private var shown = false
     private var field = 0  // counts up whenever another text field gets the focus
     private var watching: Job? = null
+    private var manualStop = false  // user tapped record to stop; pause auto-stop should return to previous keyboard
 
     override fun onCreate() {
         super.onCreate()
@@ -133,7 +134,10 @@ open class VoiceKeyboard : InputMethodService() {
         if (keys.leaving.value != null) return
         val dictation = keys.dictation.value
         when (val state = dictation?.state?.value) {
-            State.Recording -> dictation.stop()
+            State.Recording -> {
+                manualStop = true
+                dictation.stop()
+            }
             State.Transcribing -> Unit
             is Finished.Failed -> if (state.canRetry) {
                 dictation.retry()
@@ -148,12 +152,16 @@ open class VoiceKeyboard : InputMethodService() {
     private fun record() {
         keys.missing.value = missing()
         if (keys.missing.value != null) return openApp()
+        manualStop = false
         val dictation = app.dictations.start()
         keys.dictation.value = dictation
         window.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (app.settings.recordWhenHidden.value) {
             // Only possible while the keyboard is visible, so before it is needed.
-            DictationService.onStopRecording = dictation::stop
+            DictationService.onStopRecording = {
+                manualStop = true
+                dictation.stop()
+            }
             DictationService.start(this, recording = true)
         }
         watch(dictation)
@@ -170,18 +178,19 @@ open class VoiceKeyboard : InputMethodService() {
             onDictationOver()
             val leaving = keys.leaving.value != null
             keys.leaving.value = null
+            val autoReturn = shown && !leaving && !manualStop && app.settings.stopAfterPause.value
             when (result) {
                 is Finished.Text -> {
                     val sameField = shown && field == target
                     // The other keyboard would replace a selected text with the first letter typed.
-                    val select = app.settings.selectInsertedText.value && !leaving
+                    val select = app.settings.selectInsertedText.value && !leaving && !autoReturn
                     if (!sameField || !editor.insert(result.text, select)) {
                         app.pendingText.add(result.text)  // and stay, because it is offered here
-                    } else if (leaving) {
+                    } else if (leaving || autoReturn) {
                         switchAway()
                     }
                 }
-                Finished.Nothing -> if (leaving) switchAway()
+                Finished.Nothing -> if (leaving || autoReturn) switchAway()
                 Finished.Cancelled, is Finished.Failed -> Unit
             }
         }
@@ -218,6 +227,7 @@ open class VoiceKeyboard : InputMethodService() {
             onCancel()
             onDictationOver()
         }
+        manualStop = true  // user chose to leave now; don't let a late auto-return re-switch/reinsert
         keys.leaving.value = null
         switchAway()
     }
